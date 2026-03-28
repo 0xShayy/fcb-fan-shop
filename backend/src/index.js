@@ -2,6 +2,7 @@ import express from 'express'
 import 'dotenv/config'
 import cors from 'cors'
 import authRouter from './routes/authRoutes.js'
+import errorsHandler from './middleware/errorsHandler.js';
 
 const PORT = process.env.PORT || 3000;
 
@@ -17,6 +18,7 @@ app.get('/', (request, response) => {
     response.json('Hello World!');
 });
 
+app.use(errorsHandler);
 
 app.listen(PORT, (e) => {
     if (!e)
