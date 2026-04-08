@@ -24,8 +24,8 @@ export function AuthProvider({ children }) {
     return data
   }
 
-  const register = async (name, email, password) => {
-    await registerApi(name, email, password)
+  const register = async (name, surname, dateOfBirth, email, password) => {
+    await registerApi(name, surname, dateOfBirth, email, password)
     const data = await loginApi(email, password)
     localStorage.setItem('token', data.token)
     localStorage.setItem('user', JSON.stringify(data.user))
