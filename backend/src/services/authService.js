@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken'
 import 'dotenv/config'
 import { badRequest, unauthorized, notFound, conflict } from '../utilities/httpError.js';
 
-async function register({email, password, name}) {
+async function register({email, password, name, surname, dateOfBirth}) {
     const exists = await prisma.user.findUnique({where: {email}});
     if (exists)
     {
@@ -12,7 +12,8 @@ async function register({email, password, name}) {
     }
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const user = await prisma.user.create({data: {passwordHash, email, name }});
+    const dateOfBirthParsed = dateOfBirth ? new Date(dateOfBirth + "T00:00:00.000Z") : null;
+    const user = await prisma.user.create({data: {passwordHash, email, name, surname, dateOfBirth: dateOfBirthParsed}});
     return user.id;
 }
 
@@ -39,7 +40,7 @@ async function me(id) {
     const user = await prisma.user.findUnique({where:{id}});
     if (!user)
     {
-        throw conflict('User not found');
+        throw notFound('User not found');
     }
 
     return user;
