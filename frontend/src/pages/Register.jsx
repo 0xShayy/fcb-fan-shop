@@ -6,8 +6,6 @@ import AuthBanner from '../components/auth/AuthBanner'
 import FormField from '../components/auth/FormField'
 import PasswordInput from '../components/auth/PasswordInput'
 
-const TODAY = new Date().toISOString().split('T')[0]
-
 export default function Register() {
   const [name, setName] = useState('')
   const [surname, setSurname] = useState('')
@@ -18,6 +16,8 @@ export default function Register() {
 
   const { register } = useAuth()
   const navigate = useNavigate()
+
+  const TODAY = new Date().toISOString().split('T')[0]
 
   const handleSubmit = async (e) => {
     e.preventDefault()

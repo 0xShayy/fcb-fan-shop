@@ -1,6 +1,18 @@
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import logo from '../../assets/logo.svg'
 import { User, ShoppingCart, Search } from 'lucide-react'
+
+function navLinkClass({ isActive }) {
+  return `relative transition-colors hover:text-fcb-gold ${
+    isActive ? 'text-fcb-gold after:absolute after:bottom-[-4px] after:left-0 after:right-0 after:h-[2px] after:bg-fcb-gold after:rounded-full' : 'text-white/90'
+  }`
+}
+
+function iconLinkClass({ isActive }) {
+  return `relative transition-colors hover:text-fcb-gold ${
+    isActive ? 'text-fcb-gold after:absolute after:bottom-[-4px] after:left-1/2 after:-translate-x-1/2 after:w-5 after:h-[2px] after:bg-fcb-gold after:rounded-full' : 'text-white/90'
+  }`
+}
 
 export default function Header() {
   return (
@@ -10,27 +22,27 @@ export default function Header() {
 
         <div className="flex items-center justify-between h-14">
 
-          <Link to="/" className="flex items-center gap-2 shrink-0">
+          <NavLink to="/" className="flex items-center gap-2 shrink-0">
             <img src={logo} alt="FCB" className="w-9 h-9" />
             <span className="text-white font-bold text-lg">Barça Store</span>
-          </Link>
+          </NavLink>
 
-          <nav className="flex items-center gap-7 text-sm text-white/90">
-            <Link to="/collections/bestsellers" className="hover:text-fcb-gold transition-colors">Бестселлеры</Link>
-            <Link to="/collections/game-kits" className="hover:text-fcb-gold transition-colors">Игровая форма</Link>
-            <Link to="/collections/training-kits" className="hover:text-fcb-gold transition-colors">Тренировочная форма</Link>
+          <nav className="flex items-center gap-7 text-sm">
+            <NavLink to="/collections/bestsellers" className={navLinkClass}>Бестселлеры</NavLink>
+            <NavLink to="/collections/game-kits" className={navLinkClass}>Игровая форма</NavLink>
+            <NavLink to="/collections/training-kits" className={navLinkClass}>Тренировочная форма</NavLink>
           </nav>
 
           <div className="flex items-center gap-4">
             <button className="text-white/90 hover:text-fcb-gold transition-colors">
               <Search size={22} />
             </button>
-            <Link to="/profile" className="text-white/90 hover:text-fcb-gold transition-colors">
+            <NavLink to="/profile" className={iconLinkClass} end>
               <User size={22} />
-            </Link>
-            <Link to="/cart" className="text-white/90 hover:text-fcb-gold transition-colors relative">
+            </NavLink>
+            <NavLink to="/cart" className={iconLinkClass} end>
               <ShoppingCart size={22} />
-            </Link>
+            </NavLink>
           </div>
 
         </div>

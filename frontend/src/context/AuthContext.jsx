@@ -21,6 +21,10 @@ function initializeAuth() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(initializeAuth)
 
+  const updateUser = (newData) => {
+    setUser((prev) => ({ ...prev, ...newData }))
+  }
+
   const login = async (email, password) => {
     const data = await loginApi(email, password)
     localStorage.setItem('token', data.token)
@@ -45,7 +49,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, updateUser, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   )

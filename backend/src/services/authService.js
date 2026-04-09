@@ -46,4 +46,15 @@ async function me(id) {
     return user;
 }
 
-export {register, login, me};
+async function updateProfile(id, data) {
+    return prisma.user.update({
+        where: { id },
+        data: {
+            name: data.name,
+            surname: data.surname,
+            dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth + 'T00:00:00.000Z') : null,
+        },
+    })
+}
+
+export {register, login, me, updateProfile};

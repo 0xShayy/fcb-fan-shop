@@ -49,3 +49,36 @@ export const loginValidation = [
     body('password')
         .notEmpty().withMessage('Password is required')
 ];
+
+export const updateProfileValidation = [
+    body('name')
+        .optional({ values: 'null' })
+        .trim()
+        .notEmpty().withMessage('Name is required')
+        .isLength({ min: 2, max: 50 }).withMessage('Name must be between 2 and 50 characters')
+        .matches(/^[a-zA-Zа-яА-ЯёЁ\s'-]+$/).withMessage('Name contains invalid characters'),
+    body('surname')
+        .optional({ values: 'null' })
+        .trim()
+        .notEmpty().withMessage('Surname is required')
+        .isLength({ min: 2, max: 50 }).withMessage('Surname must be between 2 and 50 characters')
+        .matches(/^[a-zA-Zа-яА-ЯёЁ\s'-]+$/).withMessage('Surname contains invalid characters'),
+    body('dateOfBirth')
+        .optional({ values: 'null' })
+        .trim()
+        .notEmpty().withMessage('Date of birth is required')
+        .isISO8601().withMessage('Date of birth must be a valid date')
+        .custom(value => {
+            const birthDate = new Date(value);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            if (age < 18) {
+                throw new Error('You must be at least 18 years old');
+            }
+            return true;
+        })
+];
