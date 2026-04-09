@@ -2,6 +2,8 @@ import express from 'express'
 import 'dotenv/config'
 import cors from 'cors'
 import authRouter from './routes/authRoutes.js'
+import categoryRouter from './routes/categoryRoutes.js'
+import productRouter from './routes/productRoutes.js'
 import errorsHandler from './middleware/errorsHandler.js';
 
 const PORT = process.env.PORT || 3000;
@@ -12,6 +14,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', authRouter);
+app.use('/api/categories', categoryRouter);
+app.use('/api/products', productRouter);
 
 app.get('/', (request, response) => { 
     response.status(200);
