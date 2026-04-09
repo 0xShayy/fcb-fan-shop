@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
-export default function PasswordInput({ value, onChange, error }) {
+export default function PasswordInput({ value, onChange, error, label='Пароль' }) {
   const [visible, setVisible] = useState(false)
 
   return (
     <div>
       <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-        Пароль
+        {label}
       </label>
       <div className="relative">
         <input

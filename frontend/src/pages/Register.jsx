@@ -12,6 +12,7 @@ export default function Register() {
   const [email, setEmail] = useState('')
   const [dateOfBirth, setDateOfBirth] = useState('')
   const [password, setPassword] = useState('')
+  const [secondPassword, setSecondPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
   const { register } = useAuth()
@@ -23,6 +24,7 @@ export default function Register() {
     e.preventDefault()
     setFieldErrors({})
 
+    if (password===secondPassword){
     try {
       await register(name, surname, dateOfBirth, email, password)
       navigate('/profile')
@@ -34,6 +36,9 @@ export default function Register() {
         setFieldErrors({ _global: raw || 'Ошибка при регистрации' })
       }
     }
+  } else {
+    setFieldErrors({secondPassword: 'Введённые пароли не совадают'})
+  }
   }
 
   return (
@@ -100,6 +105,13 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               error={fieldErrors.password}
+            />
+
+            <PasswordInput
+            label='Подтвердите пароль'
+            value={secondPassword}
+            onChange={(e)=>setSecondPassword(e.target.value)}
+            error={fieldErrors.secondPassword}
             />
 
             <button
