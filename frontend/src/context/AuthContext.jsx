@@ -1,20 +1,20 @@
-import { createContext, useState, useEffect, useContext } from 'react'
-import { login as loginApi, register as registerApi, getMe as getMeApi } from '../services/authService'
+import { createContext, useState, useContext } from 'react'
+import { login as loginApi, register as registerApi } from '../services/authService'
 
 const AuthContext = createContext(null)
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+function getInitialUser() {
+  const token = localStorage.getItem('token')
+  const savedUser = localStorage.getItem('user')
+  if (token && savedUser) {
+    return JSON.parse(savedUser)
+  }
+  return null
+}
 
-  useEffect(() => {
-    const token = localStorage.getItem('token')
-    const savedUser = localStorage.getItem('user')
-    if (token && savedUser) {
-      setUser(JSON.parse(savedUser))
-    }
-    setLoading(false)
-  }, [])
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(getInitialUser)
+  const [loading, setLoading] = useState(false)
 
   const login = async (email, password) => {
     const data = await loginApi(email, password)
