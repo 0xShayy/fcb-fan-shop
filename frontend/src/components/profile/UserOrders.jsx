@@ -1,0 +1,8 @@
+export default function UserOrders() {
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <h2 className="text-xl font-semibold text-gray-900 mb-6">Заказы</h2>
+      <p className="text-sm text-gray-500">Здесь пока пусто :(</p>
+    </div>
+  )
+}

@@ -20,9 +20,9 @@ const login = asyncHandler(async (request, response) =>
 
 const me = asyncHandler(async function me(request, response) {
     const userId = request.userId;
-    
+
         const userInfo = await meService(userId);
-        response.status(200).json({id: userInfo.id, email: userInfo.email, name: userInfo.name, createdAt: userInfo.createdAt});
+        response.status(200).json({id: userInfo.id, email: userInfo.email, name: userInfo.name, surname: userInfo.surname, dateOfBirth: userInfo.dateOfBirth, createdAt: userInfo.createdAt});
 });
 
 export {register, login, me}
