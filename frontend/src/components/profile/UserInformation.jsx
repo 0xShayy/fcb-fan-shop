@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { updateProfile } from '../../services/authService'
 import { parseErrors } from '../../utils/parseErrors'
 import FormField from '../auth/FormField'
+import { PencilLine } from 'lucide-react'
 
 function formatDate(dateString) {
   const date = new Date(dateString)
@@ -133,11 +134,13 @@ export default function UserInformation() {
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-gray-900">Информация о профиле</h2>
         <button
-          onClick={() => setEditing(true)}
-          className="text-sm text-fcb-blue font-medium hover:underline transition-colors"
+          onClick={()=>setEditing(true)}
+          className="flex items-center gap-2 text-sm text-fcb-blue hover:text-fcb-blue cursor-pointer hover:bg-fcb-light-blue/12 px-4 py-2 rounded-lg transition-colors"
         >
+          <PencilLine size={18} />
           Редактировать
         </button>
+      
       </div>
 
       <dl className="divide-y divide-gray-300">
