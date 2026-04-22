@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import UserInformation from '../components/profile/UserInformation'
 import UserOrders from '../components/profile/UserOrders'
 import UserAddresses from '../components/profile/UserAddresses'
+import Button from '../components/ui/Button'
 
 const tabs = [
   { id: 'info', label: 'Информация', icon: User },
@@ -26,13 +27,9 @@ export default function Profile() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold text-gray-900">Личный кабинет</h1>
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 text-sm text-red-500 hover:text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg transition-colors cursor-pointer"
-        >
-          <LogOut size={18} />
-          Выйти
-        </button>
+        <Button icon = {LogOut} iconSize={18} variant='danger' onClick={handleLogout} size = 'medium'>
+          Выход
+        </Button>
       </div>
 
       <div className="flex gap-8">
@@ -47,7 +44,7 @@ export default function Profile() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center gap-3 px-5 py-3.5 text-sm font-medium transition-colors border-l-3
+                  className={`w-full cursor-pointer flex items-center gap-3 px-5 py-3.5 text-sm font-medium transition-colors border-l-3
                     ${isActive
                       ? 'bg-fcb-blue/5 text-fcb-blue border-l-fcb-blue'
                       : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 border-l-transparent'

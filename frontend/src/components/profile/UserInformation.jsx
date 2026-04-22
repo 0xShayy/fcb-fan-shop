@@ -4,6 +4,7 @@ import { updateProfile } from '../../services/authService'
 import { parseErrors } from '../../utils/parseErrors'
 import FormField from '../auth/FormField'
 import { PencilLine } from 'lucide-react'
+import Button from '../ui/Button'
 
 function formatDate(dateString) {
   const date = new Date(dateString)
@@ -101,19 +102,13 @@ export default function UserInformation() {
           />
 
           <div className="flex gap-3 pt-2">
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="bg-fcb-blue text-white px-6 py-2.5 rounded-lg font-medium hover:bg-fcb-dark-blue transition-colors disabled:opacity-50"
-            >
-              {saving ? 'Сохранение...' : 'Сохранить'}
-            </button>
-            <button
-              onClick={handleCancel}
-              className="text-gray-500 hover:text-gray-700 px-4 py-2.5 rounded-lg font-medium transition-colors"
-            >
-              Отмена
-            </button>
+            <Button variant='main' onClick={handleSave} disabled={saving} size='large'>
+              {saving?'Сохранение...':'Сохранить'}
+            </Button>
+            <Button variant="ghost" onClick={handleCancel} size='large'>
+                Отмена
+            </Button>
+           
           </div>
         </div>
       </div>
@@ -133,13 +128,9 @@ export default function UserInformation() {
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-gray-900">Информация о профиле</h2>
-        <button
-          onClick={()=>setEditing(true)}
-          className="flex items-center gap-2 text-sm text-fcb-blue hover:text-fcb-blue cursor-pointer hover:bg-fcb-light-blue/12 px-4 py-2 rounded-lg transition-colors"
-        >
-          <PencilLine size={18} />
+        <Button icon={PencilLine} iconSize = {18} onClick = {()=>setEditing(true)} variant='blueGhost' size='medium'>
           Редактировать
-        </button>
+        </Button>
       
       </div>
 

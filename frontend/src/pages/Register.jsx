@@ -5,6 +5,7 @@ import { parseErrors } from '../utils/parseErrors'
 import AuthBanner from '../components/auth/AuthBanner'
 import FormField from '../components/auth/FormField'
 import PasswordInput from '../components/auth/PasswordInput'
+import Button from '../components/ui/Button'
 
 export default function Register() {
   const [name, setName] = useState('')
@@ -114,12 +115,10 @@ export default function Register() {
             error={fieldErrors.secondPassword}
             />
 
-            <button
-              type="submit"
-              className="w-full bg-fcb-blue text-white py-2.5 rounded-lg font-medium hover:bg-fcb-dark-blue transition-colors"
-            >
+            <Button variant='main' className='w-full font-medium' size='large' type='submit'>
               Зарегистрироваться
-            </button>
+            </Button>
+        
           </form>
 
           <p className="text-center text-sm text-gray-500 mt-8">

@@ -5,6 +5,7 @@ import { parseErrors } from '../utils/parseErrors'
 import AuthBanner from '../components/auth/AuthBanner'
 import FormField from '../components/auth/FormField'
 import PasswordInput from '../components/auth/PasswordInput'
+import Button from '../components/ui/Button'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -67,12 +68,9 @@ export default function Login() {
               error={fieldErrors.password}
             />
 
-            <button
-              type="submit"
-              className="w-full bg-fcb-blue text-white py-2.5 rounded-lg font-medium hover:bg-fcb-dark-blue transition-colors"
-            >
+            <Button type="submit" size="large" className="w-full font-medium" variant = 'main'>
               Войти
-            </button>
+            </Button>
           </form>
 
           <p className="text-center text-sm text-gray-500 mt-8">
