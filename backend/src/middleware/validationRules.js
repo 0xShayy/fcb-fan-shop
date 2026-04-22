@@ -35,6 +35,10 @@ export const registerValidation = [
             if (age < 18) {
                 throw new Error('You must be at least 18 years old');
             }
+            else if (age>151)
+            {
+                throw new Error('Invalid age');
+            }
             return true;
         })
 
@@ -78,6 +82,9 @@ export const updateProfileValidation = [
             }
             if (age < 18) {
                 throw new Error('You must be at least 18 years old');
+            } else if (age > 151)
+            {
+                throw new Error('Invalid age')
             }
             return true;
         })

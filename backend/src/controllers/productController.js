@@ -1,18 +1,19 @@
 import * as productService from '../services/productService.js';
+import { asyncHandler } from '../utilities/asyncHandler.js';
 
-const getAll = async (request, response) => {
+const getAll = asyncHandler(async (request, response) => {
     const { categoryId, inStock } = request.query;
     const products = await productService.getAllProducts({ categoryId, inStock });
     response.status(200).json({ products });
-};
+});
 
-const getById = async (request, response) => {
+const getById = asyncHandler(async (request, response) => {
     const { id } = request.params;
     const product = await productService.getProductById(Number(id));
     response.status(200).json({ product });
-};
+});
 
-const create = async (request, response) => {
+const create = asyncHandler(async (request, response) => {
     const { name, description, price, stockQuantity, images, categoryId } = request.body;
     const product = await productService.createProduct({
         name,
@@ -23,9 +24,9 @@ const create = async (request, response) => {
         categoryId,
     });
     response.status(201).json({ product });
-};
+});
 
-const update = async (request, response) => {
+const update = asyncHandler(async (request, response) => {
     const { id } = request.params;
     const { name, description, price, stockQuantity, images, categoryId } = request.body;
     const product = await productService.updateProduct(Number(id), {
@@ -37,12 +38,12 @@ const update = async (request, response) => {
         categoryId,
     });
     response.status(200).json({ product });
-};
+});
 
-const remove = async (request, response) => {
+const remove = asyncHandler(async (request, response) => {
     const { id } = request.params;
     const result = await productService.deleteProduct(Number(id));
     response.status(200).json(result);
-};
+});
 
 export { getAll, getById, create, update, remove };
