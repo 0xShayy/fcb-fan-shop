@@ -4,6 +4,7 @@ import cors from 'cors'
 import authRouter from './routes/authRoutes.js'
 import categoryRouter from './routes/categoryRoutes.js'
 import productRouter from './routes/productRoutes.js'
+import addressRouter from './routes/addressRoutes.js'
 import errorsHandler from './middleware/errorsHandler.js';
 
 const PORT = process.env.PORT || 3000;
@@ -16,6 +17,7 @@ app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/categories', categoryRouter);
 app.use('/api/products', productRouter);
+app.use('/api/addresses', addressRouter);
 
 app.get('/', (request, response) => { 
     response.status(200);

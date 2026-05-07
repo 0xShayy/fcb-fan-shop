@@ -1,13 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
-//generator client {
-//  provider = "prisma-client"
-//  output   = "../src/generated/prisma"
-//}
-
 datasource db {
   provider = "postgresql"
 }
@@ -17,13 +10,27 @@ generator client {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
   passwordHash String
   name         String
   surname      String
   dateOfBirth  DateTime
+  createdAt    DateTime   @default(now())
+  addresses    Address[]
+}
+
+model Address {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country      String
+  city         String
+  addressLine  String
+  postalCode   String?
+  isDefault    Boolean  @default(false)
   createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model Category {
@@ -36,14 +43,14 @@ model Category {
 }
 
 model Product {
-  id            Int       @id @default(autoincrement())
+  id            Int        @id @default(autoincrement())
   name          String
   description   String?
-  price         Decimal   @db.Decimal(10, 2)
-  stockQuantity Int       @default(0)
+  price         Decimal    @db.Decimal(10, 2)
+  stockQuantity Int        @default(0)
   images        String[]
   categoryId    Int
-  category      Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  category      Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 }
