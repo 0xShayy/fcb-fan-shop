@@ -1,4 +1,5 @@
 import { body } from 'express-validator';
+import zxcvbn from 'zxcvbn';
 
 export const registerValidation = [
     body('email')

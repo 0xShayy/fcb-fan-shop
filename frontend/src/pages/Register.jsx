@@ -33,6 +33,7 @@ export default function Register() {
 
     if (password!==secondPassword){
       setFieldErrors({secondPassword: 'Введённые пароли не совадают'})
+      setIsLoading(false)
       return
    }
 
