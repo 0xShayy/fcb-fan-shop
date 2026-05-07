@@ -6,6 +6,8 @@ import AuthBanner from '../components/auth/AuthBanner'
 import FormField from '../components/auth/FormField'
 import PasswordInput from '../components/auth/PasswordInput'
 import Button from '../components/ui/Button'
+import PasswordStrengthScale from '../components/auth/PasswordStrengthScale'
+import zxcvbn from 'zxcvbn'
 
 export default function Register() {
   const [name, setName] = useState('')
@@ -15,6 +17,7 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const [secondPassword, setSecondPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+  const [isLoading, setIsLoading] = useState(false)
 
   const { register } = useAuth()
   const navigate = useNavigate()
@@ -23,9 +26,16 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (isLoading) 
+      return;
     setFieldErrors({})
+    setIsLoading(true)
 
-    if (password===secondPassword){
+    if (password!==secondPassword){
+      setFieldErrors({secondPassword: 'Введённые пароли не совадают'})
+      return
+   }
+
     try {
       await register(name, surname, dateOfBirth, email, password)
       navigate('/profile')
@@ -37,10 +47,11 @@ export default function Register() {
         setFieldErrors({ _global: raw || 'Ошибка при регистрации' })
       }
     }
-  } else {
-    setFieldErrors({secondPassword: 'Введённые пароли не совадают'})
-  }
-  }
+    finally {
+      setIsLoading(false)
+    }
+  } 
+  
 
   return (
     <div className="min-h-screen flex">
@@ -102,12 +113,15 @@ export default function Register() {
               required
             />
 
-            <PasswordInput
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={fieldErrors.password}
-            />
-
+               <div>
+              <PasswordInput
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                error={fieldErrors.password}
+              />
+              <PasswordStrengthScale password={password} />
+            </div>
+            
             <PasswordInput
             label='Подтвердите пароль'
             value={secondPassword}
@@ -115,8 +129,8 @@ export default function Register() {
             error={fieldErrors.secondPassword}
             />
 
-            <Button variant='main' className='w-full font-medium' size='large' type='submit'>
-              Зарегистрироваться
+            <Button variant='main' className='w-full font-medium' size='large' type='submit' disabled={isLoading || !password || zxcvbn(password).score < 2} >
+              {isLoading?"Подождите...":"Зарегистрироваться"}
             </Button>
         
           </form>

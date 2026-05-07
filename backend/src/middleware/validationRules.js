@@ -11,7 +11,14 @@ export const registerValidation = [
         .isLength({ min: 8 }).withMessage('Password must be at least 8 characters')
         .matches(/[A-Z]/).withMessage('Password must contain at least one upper-case letter')
     .matches(/[!@#$%^&*(),.?":{}|<>]/).withMessage('Password must contain at least one special sign')
-    .matches(/[0-9]/).withMessage('Password must contain at least one number'),
+    .matches(/[0-9]/).withMessage('Password must contain at least one number')
+    .custom((value) => {
+        const result = zxcvbn(value);
+        if (result.score < 2) {
+            throw new Error(result.feedback.warning || 'Пароль слишком простой');
+        }
+        return true;
+    }),
     body('name')
         .trim()
         .notEmpty().withMessage('Name is required')
