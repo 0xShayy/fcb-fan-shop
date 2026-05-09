@@ -16,10 +16,18 @@ model User {
   name         String
   surname      String
   dateOfBirth  DateTime
+  isVerified   Boolean    @default(false) 
   createdAt    DateTime   @default(now())
   addresses    Address[]
 }
 
+model VerificationCode {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  code      String
+  expiresAt DateTime 
+  createdAt DateTime @default(now())
+}
 model Address {
   id           Int      @id @default(autoincrement())
   userId       Int
