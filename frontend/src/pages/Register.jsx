@@ -7,7 +7,8 @@ import FormField from '../components/auth/FormField'
 import PasswordInput from '../components/auth/PasswordInput'
 import Button from '../components/ui/Button'
 import PasswordStrengthScale from '../components/auth/PasswordStrengthScale'
-import zxcvbn from 'zxcvbn'
+import { registerSchema } from '../utils/validation/registerValidation'
+import * as yup from 'yup' 
 
 export default function Register() {
   const [name, setName] = useState('')
@@ -26,33 +27,47 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (isLoading) 
-      return;
+    if (isLoading) return
+    
     setFieldErrors({})
     setIsLoading(true)
 
-    if (password!==secondPassword){
-      setFieldErrors({secondPassword: 'Введённые пароли не совадают'})
-      setIsLoading(false)
-      return
-   }
+    const formData = {
+      name,
+      surname,
+      email,
+      dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null, 
+      password,
+      secondPassword
+    }
 
     try {
+      await registerSchema.validate(formData, { abortEarly: false })
+
       await register(name, surname, dateOfBirth, email, password)
       navigate('/profile')
+
     } catch (error) {
-      const raw = error.response?.data?.message || error.response?.data?.error || ''
-      if (raw.includes(':')) {
-        setFieldErrors(parseErrors(raw))
+      if (error instanceof yup.ValidationError) {
+        const errors = {}
+        error.inner.forEach((currError) => {
+          if (!errors[currError.path]) {
+            errors[currError.path] = currError.message
+          }
+        })
+        setFieldErrors(errors)
       } else {
-        setFieldErrors({ _global: raw || 'Ошибка при регистрации' })
+        const raw = error.response?.data?.message || error.response?.data?.error || ''
+        if (raw.includes(':')) {
+          setFieldErrors(parseErrors(raw))
+        } else {
+          setFieldErrors({ _global: raw || 'Ошибка при регистрации' })
+        }
       }
-    }
-    finally {
+    } finally {
       setIsLoading(false)
     }
   } 
-  
 
   return (
     <div className="min-h-screen flex">
@@ -114,7 +129,7 @@ export default function Register() {
               required
             />
 
-               <div>
+            <div>
               <PasswordInput
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -124,14 +139,14 @@ export default function Register() {
             </div>
             
             <PasswordInput
-            label='Подтвердите пароль'
-            value={secondPassword}
-            onChange={(e)=>setSecondPassword(e.target.value)}
-            error={fieldErrors.secondPassword}
+              label='Подтвердите пароль'
+              value={secondPassword}
+              onChange={(e)=>setSecondPassword(e.target.value)}
+              error={fieldErrors.secondPassword}
             />
 
-            <Button variant='main' className='w-full font-medium' size='large' type='submit' disabled={isLoading || !password || zxcvbn(password).score < 2} >
-              {isLoading?"Подождите...":"Зарегистрироваться"}
+            <Button variant='main' className='w-full font-medium' size='large' type='submit' disabled={isLoading} >
+              {isLoading ? "Подождите..." : "Зарегистрироваться"}
             </Button>
         
           </form>
