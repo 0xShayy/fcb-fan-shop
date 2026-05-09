@@ -62,18 +62,31 @@ export default function Login() {
               placeholder="example@example.com"
             />
 
-            <PasswordInput
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={fieldErrors.password}
-            />
+            <div className="space-y-1.5">
+              <PasswordInput
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                error={fieldErrors.password}
+              />
 
-            <Button type="submit" size="large" className="w-full font-medium" variant = 'main'>
-              Войти
-            </Button>
+              <div className="flex justify-end">
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-medium text-fcb-blue hover:text-fcb-blue/80 hover:underline transition-colors"
+                >
+                  Забыли пароль?
+                </Link>
+              </div>
+            </div>
+
+            <div className="pt-3">
+              <Button type="submit" size="large" className="w-full font-medium" variant='main'>
+                Войти
+              </Button>
+            </div>
           </form>
 
-          <p className="text-center text-sm text-gray-500 mt-8">
+          <p className="text-center text-sm text-gray-500 mt-6">
             Нет аккаунта?{' '}
             <Link to="/register" className="text-fcb-blue font-medium hover:underline">
               Зарегистрироваться

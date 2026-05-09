@@ -121,4 +121,55 @@ async function updateProfile(id, data) {
     })
 }
 
-export { register, verifyEmail, login, me, updateProfile };
+async function forgotPassword({ email }) {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+        throw notFound('Пользователь с таким email не найден');
+    }
+
+    const code = crypto.randomInt(1000, 9999).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await prisma.verificationCode.upsert({
+        where: { email },
+        update: { code, expiresAt },
+        create: { email, code, expiresAt }
+    });
+
+    await transporter.sendMail({
+        from: `"My App" <${process.env.SMTP_USER}>`,
+        to: email,
+        subject: 'Сброс пароля',
+        text: `Код для сброса пароля: ${code}`,
+        html: `<b>Код для сброса пароля: ${code}</b>`,
+    });
+
+    return { message: 'Код успешного отправлен на почту' };
+}
+
+async function resetPassword({ email, code, newPassword }) {
+    const record = await prisma.verificationCode.findUnique({ where: { email } });
+    
+    if (!record || record.code !== code.trim()) {
+        throw badRequest('Неверный код подтверждения');
+    }
+
+    if (new Date() > record.expiresAt) {
+        await prisma.verificationCode.delete({ where: { email } }).catch(() => {});
+        throw badRequest('Срок действия кода истек');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    await prisma.$transaction([
+        prisma.user.update({
+            where: { email },
+            data: { passwordHash }
+        }),
+        prisma.verificationCode.delete({ where: { email } })
+    ]);
+
+    return { message: 'Пароль успешно изменен' };
+}
+
+export { register, verifyEmail, login, me, updateProfile, forgotPassword, resetPassword };

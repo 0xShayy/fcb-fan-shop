@@ -1,4 +1,6 @@
-import {register as registerService, verifyEmail as verifyEmailService, login as loginService, me as meService, updateProfile as updateProfileService} from '../services/authService.js'
+import {register as registerService, verifyEmail as verifyEmailService, login as loginService, me as meService, updateProfile as updateProfileService,
+    forgotPassword as forgotPasswordService, resetPassword as resetPasswordService
+} from '../services/authService.js'
 import { asyncHandler } from '../utilities/asyncHandler.js';
 import jwt from 'jsonwebtoken';
 
@@ -43,4 +45,16 @@ const updateProfile = asyncHandler(async function updateProfile(request, respons
     response.status(200).json({ user: { id: updated.id, email: updated.email, name: updated.name, surname: updated.surname, dateOfBirth: updated.dateOfBirth, createdAt: updated.createdAt } });
 });
 
-export {register, verify, login, me, updateProfile}
+const forgotPassword = asyncHandler(async (request, response) => {
+    const { email } = request.body;
+    const result = await forgotPasswordService({ email });
+    response.status(200).json(result);
+});
+
+const resetPassword = asyncHandler(async (request, response) => {
+    const { email, code, newPassword } = request.body;
+    const result = await resetPasswordService({ email, code, newPassword });
+    response.status(200).json(result);
+});
+
+export {register, verify, login, me, updateProfile, forgotPassword, resetPassword}

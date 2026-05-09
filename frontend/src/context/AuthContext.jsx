@@ -1,12 +1,12 @@
 import { createContext, useState, useContext } from 'react'
-import { login as loginApi, register as registerApi, getMe } from '../services/authService'
+import { login as loginApi, register as registerApi, verifyEmail as verifyEmailApi, getMe } from '../services/authService'
 
 const AuthContext = createContext(null)
 
 function initializeAuth() {
   const token = localStorage.getItem('token')
   const storedUser = localStorage.getItem('user')
-  
+
   if (token && storedUser) {
     try {
       return JSON.parse(storedUser)
@@ -34,11 +34,19 @@ export function AuthProvider({ children }) {
   }
 
   const register = async (name, surname, dateOfBirth, email, password) => {
-    await registerApi(name, surname, dateOfBirth, email, password)
-    const data = await loginApi(email, password)
+    const response = await registerApi(name, surname, dateOfBirth, email, password)
+    return response
+  }
+
+
+  const verifyEmail = async (email, code) => {
+    const data = await verifyEmailApi(email, code)
+
     localStorage.setItem('token', data.token)
     localStorage.setItem('user', JSON.stringify(data.user))
-    setUser(data.user)
+    setTimeout(() => {
+      setUser(data.user)
+    }, 3000)
     return data
   }
 
@@ -49,7 +57,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, updateUser, login, register, logout }}>
+    <AuthContext.Provider value={{ user, updateUser, login, register, verifyEmail, logout }}>
       {children}
     </AuthContext.Provider>
   )
