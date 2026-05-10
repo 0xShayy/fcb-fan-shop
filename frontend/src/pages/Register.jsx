@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { parseErrors } from '../utils/parseErrors'
 import AuthBanner from '../components/auth/AuthBanner'
 import FormField from '../components/auth/FormField'
 import PasswordInput from '../components/auth/PasswordInput'
 import Button from '../components/ui/Button'
 import PasswordStrengthScale from '../components/auth/PasswordStrengthScale'
 import { registerSchema } from '../utils/validation/registerValidation'
-import * as yup from 'yup' 
+import * as yup from 'yup'
 
 export default function Register() {
   const [name, setName] = useState('')
@@ -18,17 +17,22 @@ export default function Register() {
   const [password, setPassword] = useState('')
   const [secondPassword, setSecondPassword] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+
+  const [isCodeSent, setIsCodeSent] = useState(false)
+  const [verificationCode, setVerificationCode] = useState('')
+  const [verificationError, setVerificationError] = useState('')
+
   const [isLoading, setIsLoading] = useState(false)
 
-  const { register } = useAuth()
+  const { register, verifyEmail } = useAuth()
   const navigate = useNavigate()
 
   const TODAY = new Date().toISOString().split('T')[0]
 
-  const handleSubmit = async (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault()
     if (isLoading) return
-    
+
     setFieldErrors({})
     setIsLoading(true)
 
@@ -36,38 +40,92 @@ export default function Register() {
       name,
       surname,
       email,
-      dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null, 
+      dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null,
       password,
       secondPassword
     }
 
     try {
       await registerSchema.validate(formData, { abortEarly: false })
-
       await register(name, surname, dateOfBirth, email, password)
-      navigate('/profile')
-
+      setIsCodeSent(true)
     } catch (error) {
       if (error instanceof yup.ValidationError) {
         const errors = {}
         error.inner.forEach((currError) => {
-          if (!errors[currError.path]) {
-            errors[currError.path] = currError.message
-          }
+          if (!errors[currError.path]) errors[currError.path] = currError.message
         })
         setFieldErrors(errors)
       } else {
         const raw = error.response?.data?.message || error.response?.data?.error || ''
-        if (raw.includes(':')) {
-          setFieldErrors(parseErrors(raw))
-        } else {
-          setFieldErrors({ _global: raw || 'Ошибка при регистрации' })
-        }
+        setFieldErrors({ _global: raw || 'Ошибка при регистрации' })
       }
     } finally {
       setIsLoading(false)
     }
-  } 
+  }
+
+  const handleVerifySubmit = async (e) => {
+    e.preventDefault()
+    if (isLoading) return
+
+    setVerificationError('')
+    setIsLoading(true)
+
+    try {
+      await verifyEmail(email, verificationCode)
+      navigate('/profile')
+    } catch (error) {
+      const serverMessage = error.response?.data?.message || error.response?.data?.error
+      setVerificationError(serverMessage || 'Неверный или просроченный код')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  if (isCodeSent) {
+    return (
+      <div className="min-h-screen flex">
+        <AuthBanner />
+        <div className="w-1/2 flex items-center justify-center bg-gray-50 px-4">
+          <div className="w-full max-w-md">
+            <button
+              onClick={() => {
+                setVerificationError('')
+                setFieldErrors({})
+                setIsCodeSent(false)
+              }}
+              className="inline-block text-sm text-gray-400 hover:text-fcb-blue mb-6 transition-colors"
+            >
+              ← Назад к регистрации
+            </button>
+
+            <h2 className="text-2xl font-bold text-gray-900 mb-1">Подтвердите Email</h2>
+            <p className="text-gray-500 mb-8">
+              Мы отправили письмо с кодом подтверждения на почту <strong className="text-gray-700">{email}</strong>.
+            </p>
+
+            <form onSubmit={handleVerifySubmit} className="space-y-5">
+              <FormField
+                id="code"
+                label="Код подтверждения"
+                value={verificationCode}
+                onChange={(e) => {setVerificationCode(e.target.value.trim()); setVerificationError(''); }}
+                error={verificationError}
+                placeholder="Например: 5742"
+                maxLength={6}
+                required
+              />
+
+              <Button variant='main' className='w-full font-medium' size='large' type='submit' disabled={isLoading}>
+                {isLoading ? "Проверяем код..." : "Подтвердить и войти"}
+              </Button>
+            </form>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen flex">
@@ -83,7 +141,7 @@ export default function Register() {
           <h2 className="text-2xl font-bold text-gray-900 mb-1">Добро пожаловать</h2>
           <p className="text-gray-500 mb-8">Зарегистрируйте новый аккаунт</p>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleRegisterSubmit} className="space-y-5">
             {fieldErrors._global && (
               <div className="bg-red-50 border border-red-200 text-fcb-red text-sm p-3 rounded">
                 {fieldErrors._global}
@@ -137,18 +195,17 @@ export default function Register() {
               />
               <PasswordStrengthScale password={password} />
             </div>
-            
+
             <PasswordInput
               label='Подтвердите пароль'
               value={secondPassword}
-              onChange={(e)=>setSecondPassword(e.target.value)}
+              onChange={(e) => setSecondPassword(e.target.value)}
               error={fieldErrors.secondPassword}
             />
 
-            <Button variant='main' className='w-full font-medium' size='large' type='submit' disabled={isLoading} >
+            <Button variant='main' className='w-full font-medium' size='large' type='submit' disabled={isLoading}>
               {isLoading ? "Подождите..." : "Зарегистрироваться"}
             </Button>
-        
           </form>
 
           <p className="text-center text-sm text-gray-500 mt-8">
