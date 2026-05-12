@@ -24,6 +24,8 @@ export default function Register() {
 
   const [isLoading, setIsLoading] = useState(false)
 
+  const [successMessage, setSuccessMessage] = useState('')
+
   const { register, verifyEmail } = useAuth()
   const navigate = useNavigate()
 
@@ -66,52 +68,72 @@ export default function Register() {
   }
 
   const handleVerifySubmit = async (e) => {
-    e.preventDefault()
-    if (isLoading) return
+  e.preventDefault()
+  if (isLoading) return
 
-    setVerificationError('')
-    setIsLoading(true)
+  setVerificationError('')
+  setIsLoading(true)
 
-    try {
-      await verifyEmail(email, verificationCode)
+  try {
+    await verifyEmail(email, verificationCode)
+    
+    setSuccessMessage('Аккаунт успешно подтвержден! Перенаправляем в профиль...')
+    
+    setTimeout(() => {
       navigate('/profile')
-    } catch (error) {
-      const serverMessage = error.response?.data?.message || error.response?.data?.error
-      setVerificationError(serverMessage || 'Неверный или просроченный код')
-    } finally {
-      setIsLoading(false)
-    }
+    }, 3000)
+
+  } catch (error) {
+    const serverMessage = error.response?.data?.message || error.response?.data?.error
+    setVerificationError(serverMessage || 'Неверный или просроченный код')
+    setIsLoading(false) 
   }
+}
 
   if (isCodeSent) {
-    return (
-      <div className="min-h-screen flex">
-        <AuthBanner />
-        <div className="w-1/2 flex items-center justify-center bg-gray-50 px-4">
-          <div className="w-full max-w-md">
-            <button
+  return (
+    <div className="min-h-screen flex">
+      <AuthBanner />
+      <div className="w-1/2 flex items-center justify-center bg-gray-50 px-4">
+        <div className="w-full max-w-md">
+          {!successMessage && (
+            <button 
               onClick={() => {
                 setVerificationError('')
                 setFieldErrors({})
                 setIsCodeSent(false)
-              }}
+              }} 
               className="inline-block text-sm text-gray-400 hover:text-fcb-blue mb-6 transition-colors"
             >
               ← Назад к регистрации
             </button>
+          )}
 
-            <h2 className="text-2xl font-bold text-gray-900 mb-1">Подтвердите Email</h2>
-            <p className="text-gray-500 mb-8">
-              Мы отправили письмо с кодом подтверждения на почту <strong className="text-gray-700">{email}</strong>.
-            </p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-1">Подтвердите Email</h2>
+          <p className="text-gray-500 mb-8">
+            Мы отправили письмо с кодом подтверждения на почту <strong className="text-gray-700">{email}</strong>.
+          </p>
 
+          {successMessage ? (
+            <div className="bg-green-50 border border-green-200 text-green-700 text-sm p-4 rounded shadow-sm">
+              {successMessage}
+            </div>
+          ) : (
             <form onSubmit={handleVerifySubmit} className="space-y-5">
+              {verificationError && (
+                <div className="bg-red-50 border border-red-200 text-fcb-red text-sm p-3 rounded">
+                  {verificationError}
+                </div>
+              )}
+
               <FormField
                 id="code"
                 label="Код подтверждения"
                 value={verificationCode}
-                onChange={(e) => {setVerificationCode(e.target.value.trim()); setVerificationError(''); }}
-                error={verificationError}
+                onChange={(e) => {
+                  setVerificationCode(e.target.value.trim())
+                  setVerificationError('')
+                }}
                 placeholder="Например: 5742"
                 maxLength={6}
                 required
@@ -121,11 +143,12 @@ export default function Register() {
                 {isLoading ? "Проверяем код..." : "Подтвердить и войти"}
               </Button>
             </form>
-          </div>
+          )}
         </div>
       </div>
-    )
-  }
+    </div>
+  )
+}
 
   return (
     <div className="min-h-screen flex">
