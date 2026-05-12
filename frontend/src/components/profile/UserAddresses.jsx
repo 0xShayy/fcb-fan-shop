@@ -3,7 +3,9 @@ import { getAll, create, deleteAdress, update, setDefault } from '../../services
 import { parseErrors } from '../../utils/parseErrors'
 import FormField from '../auth/FormField'
 import Button from '../ui/Button'
-import { Plus, Trash2, CheckCircle, PencilLine, MapPin, Pin } from 'lucide-react'
+import ConfirmModal from '../ui/ConfirmModal' 
+import { toast } from 'react-toastify' 
+import { Plus, Trash2, PencilLine, MapPin, Pin } from 'lucide-react'
 
 const initialForm = {
   country: '',
@@ -20,6 +22,9 @@ export default function UserAddresses() {
   const [form, setForm] = useState({ ...initialForm })
   const [fieldErrors, setFieldErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const [addressToDelete, setAddressToDelete] = useState(null)
 
   useEffect(() => {
     fetchAddresses()
@@ -60,8 +65,10 @@ export default function UserAddresses() {
     try {
       if (mode === 'adding') {
         await create(form)
+        toast.success('Адрес успешно добавлен')
       } else if (mode === 'editing' && currentId) {
         await update(currentId, form)
+        toast.success('Адрес успешно обновлен')
       }
       
       await fetchAddresses()
@@ -72,28 +79,41 @@ export default function UserAddresses() {
         setFieldErrors(parseErrors(raw))
       } else {
         setFieldErrors({ _global: raw || 'Ошибка при сохранении адреса' })
+        toast.error(raw || 'Ошибка при сохранении адреса')
       }
     } finally {
       setSaving(false)
     }
   }
 
-  const handleDelete = async (id) => {
+  const openDeleteModal = (id) => {
+    setAddressToDelete(id)
+    setIsDeleteModalOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!addressToDelete) return
     try {
-      await deleteAdress(id)
+      await deleteAdress(addressToDelete)
+      toast.success('Адрес успешно удален')
       fetchAddresses()
     } catch (error) {
       console.error('Failed to delete address:', error)
-      alert('Не удалось удалить адрес')
+      toast.error('Не удалось удалить адрес')
+    } finally {
+      setIsDeleteModalOpen(false)
+      setAddressToDelete(null)
     }
   }
 
   const handleSetDefault = async (id) => {
     try {
       await setDefault(id)
+      toast.success('Адрес установлен по умолчанию')
       fetchAddresses()
     } catch (error) {
       console.error('Failed to set default address:', error)
+      toast.error('Не удалось изменить основной адрес')
     }
   }
 
@@ -115,7 +135,6 @@ export default function UserAddresses() {
     setMode('adding')
   }
 
-  // --- Edit/Add Mode View ---
   if (mode === 'adding' || mode === 'editing') {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -195,7 +214,6 @@ export default function UserAddresses() {
     )
   }
 
-  // --- List View ---
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
       <div className="flex items-center justify-between mb-6">
@@ -268,7 +286,7 @@ export default function UserAddresses() {
                   <PencilLine size={18} />
                 </button>
                 <button
-                  onClick={() => handleDelete(address.id)}
+                  onClick={() => openDeleteModal(address.id)}
                   className="p-2 text-gray-400 hover:text-red-600 transition-colors rounded-full hover:bg-gray-50 cursor-pointer"
                   title="Удалить"
                 >
@@ -279,6 +297,16 @@ export default function UserAddresses() {
           ))}
         </div>
       )}
+
+      <ConfirmModal 
+        isOpen={isDeleteModalOpen}
+        onClose={() => { setIsDeleteModalOpen(false); setAddressToDelete(null); }}
+        onConfirm={handleDeleteConfirm}
+        title="Удаление адреса"
+        message="Вы уверены, что хотите удалить этот адрес доставки?"
+        confirmText="Удалить"
+        variant="danger" 
+      />
     </div>
   )
 }

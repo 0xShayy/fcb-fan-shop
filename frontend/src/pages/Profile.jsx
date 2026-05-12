@@ -6,6 +6,7 @@ import UserInformation from '../components/profile/UserInformation'
 import UserOrders from '../components/profile/UserOrders'
 import UserAddresses from '../components/profile/UserAddresses'
 import Button from '../components/ui/Button'
+import ConfirmModal from '../components/ui/ConfirmModal'
 
 const tabs = [
   { id: 'info', label: 'Информация', icon: User },
@@ -17,8 +18,9 @@ export default function Profile() {
   const [activeTab, setActiveTab] = useState('info')
   const { logout } = useAuth()
   const navigate = useNavigate()
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
 
-  const handleLogout = () => {
+  const handleLogoutConfirm = () => {
     logout()
     navigate('/login')
   }
@@ -27,7 +29,7 @@ export default function Profile() {
     <div className="max-w-7xl mx-auto px-4 py-10">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold text-gray-900">Личный кабинет</h1>
-        <Button icon = {LogOut} iconSize={18} variant='danger' onClick={handleLogout} size = 'medium'>
+        <Button icon={LogOut} iconSize={18} variant='danger' onClick={() => setIsLogoutModalOpen(true)} size='medium'>
           Выход
         </Button>
       </div>
@@ -65,6 +67,15 @@ export default function Profile() {
           {activeTab === 'addresses' && <UserAddresses />}
         </div>
       </div>
+      <ConfirmModal 
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        onConfirm={handleLogoutConfirm}
+        title="Выход из аккаунта"
+        message="Вы уверены, что хотите выйти из личного кабинета?"
+        confirmText="Выйти"
+        variant="warning" 
+      />
     </div>
   )
 }

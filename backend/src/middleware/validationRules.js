@@ -99,3 +99,44 @@ export const updateProfileValidation = [
             return true;
         })
 ];
+
+export const requestEmailChangeValidation = [
+    body('newEmail')
+        .trim()
+        .notEmpty().withMessage('newEmail:Email обязателен для заполнения')
+        .isEmail().withMessage('newEmail:Некорректный формат Email')
+        .normalizeEmail()
+];
+
+export const verifyEmailChangeValidation = [
+    body('newEmail')
+        .trim()
+        .notEmpty().withMessage('newEmail:Email обязателен')
+        .isEmail().withMessage('newEmail:Некорректный формат Email')
+        .normalizeEmail(),
+    body('code')
+        .trim()
+        .notEmpty().withMessage('code:Код подтверждения обязателен')
+        .isLength({ min: 4, max: 4 }).withMessage('code:Код должен состоять из 4 цифр')
+];
+
+export const verifyPasswordChangeValidation = [
+    body('currentPassword')
+        .notEmpty().withMessage('currentPassword:Введите текущий пароль'),
+    body('newPassword')
+        .notEmpty().withMessage('newPassword:Новый пароль обязателен')
+        .isLength({ min: 8 }).withMessage('newPassword:Пароль должен быть не менее 8 символов')
+        .matches(/[A-Z]/).withMessage('newPassword:Пароль должен содержать минимум одну заглавную букву')
+        .matches(/[!@#$%^&*(),.?":{}|<>]/).withMessage('newPassword:Пароль должен содержать минимум один спецсимвол')
+        .matches(/[0-9]/).withMessage('newPassword:Пароль должен содержать минимум одну цифру')
+        .custom((value) => {
+            const result = zxcvbn(value);
+            if (result.score < 2) {
+                throw new Error('newPassword:' + (result.feedback.warning || 'Пароль слишком простой'));
+            }
+            return true;
+        }),
+    body('code')
+        .trim()
+        .notEmpty().withMessage('code:Код подтверждения обязателен')
+];

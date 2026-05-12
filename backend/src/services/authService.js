@@ -4,17 +4,8 @@ import jwt from 'jsonwebtoken'
 import 'dotenv/config'
 import { badRequest, unauthorized, notFound, conflict } from '../utilities/httpError.js';
 import crypto from 'crypto'
+import { transporter } from '../lib/mail.js';
 import nodemailer from 'nodemailer'
-
-const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: process.env.SMTP_PORT,
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-    },
-});
 
 async function register({ email, password, name, surname, dateOfBirth }) {
     const exists = await prisma.user.findUnique({ where: { email } });
@@ -172,4 +163,128 @@ async function resetPassword({ email, code, newPassword }) {
     return { message: 'Пароль успешно изменен' };
 }
 
-export { register, verifyEmail, login, me, updateProfile, forgotPassword, resetPassword };
+async function requestEmailChange(userId, { newEmail }) {
+    const exists = await prisma.user.findUnique({ where: { email: newEmail } });
+    if (exists) {
+        throw conflict('email:Пользователь с таким Email уже зарегистрирован');
+    }
+
+    const code = crypto.randomInt(1000, 9999).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); 
+
+    await prisma.verificationCode.upsert({
+        where: { email: newEmail },
+        update: { code, expiresAt },
+        create: { email: newEmail, code, expiresAt }
+    });
+
+    try {
+        await transporter.sendMail({
+            from: `"Barca Store" <${process.env.SMTP_USER}>`,
+            to: newEmail,
+            subject: 'Подтверждение смены Email',
+            text: `Ваш код для привязки новой почты: ${code}`,
+            html: `<b>Ваш код для привязки новой почты: ${code}</b>`,
+        });
+    } catch (mailError) {
+        console.error('Ошибка отправки Email:', mailError);
+    }
+
+    return { message: 'Verification code sent to new email' };
+}
+
+async function verifyEmailChange(userId, { newEmail, code }) {
+    const record = await prisma.verificationCode.findUnique({ where: { email: newEmail } });
+
+    if (!record || record.code !== code.trim()) {
+        throw badRequest('code:Неверный код подтверждения');
+    }
+
+    if (Date.now() > new Date(record.expiresAt).getTime()) {
+        await prisma.verificationCode.delete({ where: { email: newEmail } }).catch(() => {});
+        throw badRequest('code:Срок действия кода истек');
+    }
+
+    const [updatedUser] = await prisma.$transaction([
+        prisma.user.update({
+            where: { id: userId },
+            data: { email: newEmail }
+        }),
+        prisma.verificationCode.delete({ where: { email: newEmail } })
+    ]);
+
+    return { 
+        id: updatedUser.id, 
+        email: updatedUser.email, 
+        name: updatedUser.name, 
+        surname: updatedUser.surname, 
+        dateOfBirth: updatedUser.dateOfBirth, 
+        createdAt: updatedUser.createdAt 
+    };
+}
+
+async function requestPasswordChange(userId) {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+        throw notFound('_global:Пользователь не найден');
+    }
+
+    const code = crypto.randomInt(1000, 9999).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await prisma.verificationCode.upsert({
+        where: { email: user.email },
+        update: { code, expiresAt },
+        create: { email: user.email, code, expiresAt }
+    });
+
+    try {
+        await transporter.sendMail({
+            from: `"Barca Store" <${process.env.SMTP_USER}>`,
+            to: user.email,
+            subject: 'Безопасность: Смена пароля',
+            text: `Ваш код подтверждения для смены пароля: ${code}`,
+            html: `<b>Ваш код подтверждения для смены пароля: ${code}</b>`,
+        });
+    } catch (mailError) {
+        console.error('Ошибка отправки Email:', mailError);
+    }
+
+    return { message: 'Verification code sent to your current email' };
+}
+
+async function verifyPasswordChange(userId, { currentPassword, newPassword, code }) {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+        throw notFound('_global:Пользователь не найден');
+    }
+
+    const isPassValid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isPassValid) {
+        throw badRequest('currentPassword:Текущий пароль введен неверно');
+    }
+
+    const record = await prisma.verificationCode.findUnique({ where: { email: user.email } });
+    if (!record || record.code !== code.trim()) {
+        throw badRequest('code:Неверный код подтверждения');
+    }
+
+    if (Date.now() > new Date(record.expiresAt).getTime()) {
+        await prisma.verificationCode.delete({ where: { email: user.email } }).catch(() => {});
+        throw badRequest('code:Срок действия кода истек');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    await prisma.$transaction([
+        prisma.user.update({
+            where: { id: userId },
+            data: { passwordHash }
+        }),
+        prisma.verificationCode.delete({ where: { email: user.email } })
+    ]);
+
+    return { message: 'Password successfully changed' };
+}
+
+export { register, verifyEmail, login, me, updateProfile, forgotPassword, resetPassword, requestEmailChange, verifyEmailChange, requestPasswordChange, verifyPasswordChange };
