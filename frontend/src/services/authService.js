@@ -34,3 +34,23 @@ export const resetPassword = async (email, code, newPassword) => {
   const { data } = await api.post('/auth/reset-password', { email, code, newPassword });
   return data;
 };
+
+export const requestEmailChange = async (newEmail) => {
+  const { data } = await api.post('/auth/change-email-request', { newEmail });
+  return data;
+};
+
+export const verifyEmailChange = async (newEmail, code) => {
+  const { data } = await api.post('/auth/change-email-verify', { newEmail, code });
+  return data; 
+};
+
+export const requestPasswordChange = async () => {
+  const { data } = await api.post('/auth/change-password-request');
+  return data;
+};
+
+export const verifyPasswordChange = async (currentPassword, newPassword, code) => {
+  const { data } = await api.post('/auth/change-password-verify', { currentPassword, newPassword, code });
+  return data;
+};

@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import logo from '../../assets/logo.svg'
-import { User, ShoppingCart, Search } from 'lucide-react'
+import { User, ShoppingCart, Search, ShieldAlert } from 'lucide-react' 
+import { useAuth } from '../../context/AuthContext' 
 
 function navLinkClass({ isActive }) {
   return `relative transition-colors hover:text-fcb-gold ${
@@ -15,11 +16,11 @@ function iconLinkClass({ isActive }) {
 }
 
 export default function Header() {
+  const { user } = useAuth()
+
   return (
     <header className="sticky top-0 z-50 bg-fcb-dark-blue shadow-lg">
-
       <div className="max-w-7xl mx-auto px-4">
-
         <div className="flex items-center justify-between h-14">
 
           <NavLink to="/" className="flex items-center gap-2 shrink-0">
@@ -31,12 +32,20 @@ export default function Header() {
             <NavLink to="/collections/bestsellers" className={navLinkClass}>Бестселлеры</NavLink>
             <NavLink to="/collections/game-kits" className={navLinkClass}>Игровая форма</NavLink>
             <NavLink to="/collections/training-kits" className={navLinkClass}>Тренировочная форма</NavLink>
+            
           </nav>
 
           <div className="flex items-center gap-4">
             <button className="text-white/90 hover:text-fcb-gold transition-colors">
               <Search size={22} />
             </button>
+            
+            {user?.role === 'ADMIN' && (
+              <NavLink to="/admin" className={iconLinkClass} title="Панель администратора" end>
+                <ShieldAlert size={22}/>
+              </NavLink>
+            )}
+
             <NavLink to="/profile" className={iconLinkClass} end>
               <User size={22} />
             </NavLink>
@@ -46,7 +55,6 @@ export default function Header() {
           </div>
 
         </div>
-
       </div>
     </header>
   )

@@ -7,8 +7,10 @@ import Home from "./pages/Home"
 import ProtectedRoute from './components/routes/ProtectedRoute'
 import PublicRoute from './components/routes/PublicRoute'
 import ForgotPassword from './pages/ForgotPassword'
+import AdminRoute from './components/routes/AdminRoute' 
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import AdminDashboard from './pages/AdminDashboard'
 
 function App() {
   return (
@@ -40,6 +42,7 @@ function App() {
             </PublicRoute>
           } />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+          
           <Route path="/profile" element={
             <ProtectedRoute>
               <Layout>
@@ -47,6 +50,15 @@ function App() {
               </Layout>
             </ProtectedRoute>
           } />
+
+          <Route path="/admin" element={
+            <AdminRoute>
+              <Layout>
+                <AdminDashboard /> 
+              </Layout>
+            </AdminRoute>
+          } />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
