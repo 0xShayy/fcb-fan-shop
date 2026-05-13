@@ -15,6 +15,7 @@ function auth(request, response, next) {
     try {
         const verif = jwt.verify(token, process.env.JWT_SECRET);
         request.userId = verif.userId;
+        request.userRole = verif.role;
         next();
     }
     catch (e) {

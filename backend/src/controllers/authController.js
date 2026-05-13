@@ -16,26 +16,37 @@ const verify = asyncHandler(async (request, response) => {
     const { email, code } = request.body;
     const user = await verifyEmailService({ email, code });
 
-    const token = jwt.sign({userId: user.id, userEmail: user.email}, process.env.JWT_SECRET, {expiresIn: '1d'});
+    const token = jwt.sign(
+        { userId: user.id, userEmail: user.email, role: user.role }, 
+        process.env.JWT_SECRET, 
+        { expiresIn: '1d' }
+    );
 
     response.status(200).json({
         token, 
-        user: { id: user.id, email: user.email, name: user.name, surname: user.surname, dateOfBirth: user.dateOfBirth, createdAt: user.createdAt }
+        user: { id: user.id, email: user.email, name: user.name, surname: user.surname, dateOfBirth: user.dateOfBirth, role: user.role, createdAt: user.createdAt }
     });
 });
 
-const login = asyncHandler(async (request, response) =>
-{
-    const {email, password} = request.body;
-    const tokenResult = await loginService({email, password});
-    response.status(200).json({token: tokenResult.token, user: tokenResult.user});
+const login = asyncHandler(async (request, response) => {
+    const { email, password } = request.body;
+    const tokenResult = await loginService({ email, password });
+    response.status(200).json({ token: tokenResult.token, user: tokenResult.user });
 });
 
 const me = asyncHandler(async function me(request, response) {
     const userId = request.userId;
-
-        const userInfo = await meService(userId);
-        response.status(200).json({id: userInfo.id, email: userInfo.email, name: userInfo.name, surname: userInfo.surname, dateOfBirth: userInfo.dateOfBirth, createdAt: userInfo.createdAt});
+    const userInfo = await meService(userId);
+    
+    response.status(200).json({
+        id: userInfo.id, 
+        email: userInfo.email, 
+        name: userInfo.name, 
+        surname: userInfo.surname, 
+        dateOfBirth: userInfo.dateOfBirth, 
+        role: userInfo.role, 
+        createdAt: userInfo.createdAt
+    });
 });
 
 const updateProfile = asyncHandler(async function updateProfile(request, response) {

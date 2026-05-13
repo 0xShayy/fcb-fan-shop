@@ -9,6 +9,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model User {
   id           Int        @id @default(autoincrement())
   email        String     @unique
@@ -16,7 +21,8 @@ model User {
   name         String
   surname      String
   dateOfBirth  DateTime
-  isVerified   Boolean    @default(false) 
+  isVerified   Boolean    @default(false)
+  role         Role       @default(USER) 
   createdAt    DateTime   @default(now())
   addresses    Address[]
 }

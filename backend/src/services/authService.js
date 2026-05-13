@@ -87,9 +87,9 @@ async function login({ email, password }) {
         throw unauthorized('Invalid email or password');
     }
 
-    const token = jwt.sign({ userId: user.id, userEmail: user.email }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    const token = jwt.sign({ userId: user.id, userEmail: user.email, role:user.role}, process.env.JWT_SECRET, { expiresIn: '1d' });
 
-    return { token, user: { id: user.id, email: user.email, name: user.name, surname: user.surname, dateOfBirth: user.dateOfBirth, createdAt: user.createdAt } };
+    return { token, user: { id: user.id, email: user.email, name: user.name, surname: user.surname, dateOfBirth: user.dateOfBirth, createdAt: user.createdAt, role:user.role } };
 }
 
 async function me(id) {
