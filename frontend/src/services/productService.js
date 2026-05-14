@@ -1,7 +1,7 @@
 import api from './api'
 
-export const getAllProducts = async () => {
-  const { data } = await api.get('/products')
+export const getAllProducts = async (params = {}) => {
+  const { data } = await api.get('/products', { params })
   return data.products
 }
 
