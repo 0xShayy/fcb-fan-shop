@@ -2,8 +2,8 @@ import * as productService from '../services/productService.js';
 import { asyncHandler } from '../utilities/asyncHandler.js';
 
 const getAll = asyncHandler(async (request, response) => {
-    const { categoryId, inStock } = request.query;
-    const products = await productService.getAllProducts({ categoryId, inStock });
+    const { categoryId, inStock, tagId } = request.query;
+    const products = await productService.getAllProducts({ categoryId, inStock, tagId });
     response.status(200).json({ products });
 });
 
@@ -14,28 +14,30 @@ const getById = asyncHandler(async (request, response) => {
 });
 
 const create = asyncHandler(async (request, response) => {
-    const { name, description, price, stockQuantity, images, categoryId } = request.body;
+    const { name, description, price, images, categoryId, variants, tagIds } = request.body;
     const product = await productService.createProduct({
         name,
         description,
         price,
-        stockQuantity,
         images,
         categoryId,
+        variants,
+        tagIds
     });
     response.status(201).json({ product });
 });
 
 const update = asyncHandler(async (request, response) => {
     const { id } = request.params;
-    const { name, description, price, stockQuantity, images, categoryId } = request.body;
+    const { name, description, price, images, categoryId, variants, tagIds } = request.body;
     const product = await productService.updateProduct(Number(id), {
         name,
         description,
         price,
-        stockQuantity,
         images,
         categoryId,
+        variants,
+        tagIds
     });
     response.status(200).json({ product });
 });

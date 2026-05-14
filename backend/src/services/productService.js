@@ -1,19 +1,37 @@
 import prisma from '../lib/prisma.js';
-import { notFound, badRequest } from '../utilities/httpError.js';
+import { notFound } from '../utilities/httpError.js';
 
 export const getAllProducts = async (query = {}) => {
-    const { categoryId, inStock } = query;
+    const { categoryId, inStock, tagId } = query; 
     const where = {};
+    
     if (categoryId) {
         where.categoryId = Number(categoryId);
     }
+    
+    if (tagId) {
+        where.tags = {
+            some: {
+                id: Number(tagId)
+            }
+        };
+    }
+
     if (inStock === 'true') {
-        where.stockQuantity = { gt: 0 };
+        where.variants = {
+            some: {
+                stockQuantity: { gt: 0 }
+            }
+        };
     }
 
     const products = await prisma.product.findMany({
         where,
-        include: { category: true },
+        include: { 
+            category: true,
+            variants: true, 
+            tags: true      
+        },
         orderBy: { createdAt: 'desc' },
     });
     return products;
@@ -22,7 +40,11 @@ export const getAllProducts = async (query = {}) => {
 export const getProductById = async (id) => {
     const product = await prisma.product.findUnique({
         where: { id },
-        include: { category: true },
+        include: { 
+            category: true,
+            variants: true,
+            tags: true 
+        },
     });
     if (!product) {
         throw notFound('Product not found');
@@ -31,16 +53,28 @@ export const getProductById = async (id) => {
 };
 
 export const createProduct = async (data) => {
-    const { name, description, price, stockQuantity, images, categoryId } = data;
+    const { name, description, price, images, categoryId, variants, tagIds } = data;
+    
     const product = await prisma.product.create({
         data: {
             name,
             description,
             price,
-            stockQuantity: stockQuantity || 0,
             images: images || [],
             categoryId,
+
+            variants: {
+                create: variants || []
+            },
+
+            tags: {
+                connect: tagIds ? tagIds.map(id => ({ id: Number(id) })) : []
+            }
         },
+        include: {
+            variants: true,
+            tags: true
+        }
     });
     return product;
 };
@@ -50,9 +84,30 @@ export const updateProduct = async (id, data) => {
     if (!existing) {
         throw notFound('Product not found');
     }
+
+    const { name, description, price, images, categoryId, variants, tagIds } = data;
+
     const product = await prisma.product.update({
         where: { id },
-        data,
+        data: {
+            name,
+            description,
+            price,
+            images: images || [],
+            categoryId,
+            variants: {
+                deleteMany: {}, 
+                create: variants || []
+            },
+            tags: {
+                set: [], 
+                connect: tagIds ? tagIds.map(tId => ({ id: Number(tId) })) : []
+            }
+        },
+        include: {
+            variants: true,
+            tags: true
+        }
     });
     return product;
 };

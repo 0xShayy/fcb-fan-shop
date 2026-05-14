@@ -57,14 +57,35 @@ model Category {
 }
 
 model Product {
-  id            Int        @id @default(autoincrement())
-  name          String
-  description   String?
-  price         Decimal    @db.Decimal(10, 2)
-  stockQuantity Int        @default(0)
-  images        String[]
-  categoryId    Int
-  category      Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id          Int              @id @default(autoincrement())
+  name        String
+  description String?
+  price       Decimal          @db.Decimal(10, 2)
+  images      String[]
+  categoryId  Int
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  variants    ProductVariant[] 
+  tags        Tag[]           
+
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ProductVariant {
+  id            Int      @id @default(autoincrement())
+  productId     Int
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size          String   
+  stockQuantity Int      @default(0)
+
+  @@unique([productId, size])
+}
+
+
+model Tag {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique 
+  products  Product[] 
+  createdAt DateTime  @default(now())
 }

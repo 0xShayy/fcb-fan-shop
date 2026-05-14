@@ -3,8 +3,9 @@ import 'dotenv/config'
 import cors from 'cors'
 import authRouter from './routes/authRoutes.js'
 import categoryRouter from './routes/categoryRoutes.js'
-import productRouter from './routes/productRoutes.js'
+import productRouter from './routes/productRoutes.js' 
 import addressRouter from './routes/addressRoutes.js'
+import tagRouter from './routes/tagRoutes.js'
 import errorsHandler from './middleware/errorsHandler.js';
 
 const PORT = process.env.PORT || 3000;
@@ -18,6 +19,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/categories', categoryRouter);
 app.use('/api/products', productRouter);
 app.use('/api/addresses', addressRouter);
+app.use('/api/tags', tagRouter); 
 
 app.get('/', (request, response) => { 
     response.status(200);
@@ -31,4 +33,4 @@ app.listen(PORT, (e) => {
         console.log('Server started at '+PORT);
     else
         console.log('An error has occured!', e);
-}); 
+});
