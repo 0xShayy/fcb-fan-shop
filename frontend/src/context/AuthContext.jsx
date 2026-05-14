@@ -1,4 +1,4 @@
-import { createContext, useState, useContext } from 'react'
+import { createContext, useState, useContext, useEffect} from 'react'
 import { login as loginApi, register as registerApi, verifyEmail as verifyEmailApi, getMe } from '../services/authService'
 
 const AuthContext = createContext(null)
@@ -20,6 +20,25 @@ function initializeAuth() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(initializeAuth)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const token = localStorage.getItem('token')
+      if (token) {
+        try {
+          const freshUserData = await getMe() 
+          localStorage.setItem('user', JSON.stringify(freshUserData))
+          setUser(freshUserData)
+        } catch (error) {
+          logout()
+        }
+      }
+      setLoading(false)
+    };
+
+    checkAuth()
+  }, [])
 
   const updateUser = (newData) => {
     setUser((prev) => ({ ...prev, ...newData }))
@@ -57,8 +76,8 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, updateUser, login, register, verifyEmail, logout }}>
-      {children}
+    <AuthContext.Provider value={{ user, updateUser, login, register, verifyEmail, logout, loading }}>
+      {!loading ? children : <div className="flex h-screen items-center justify-center text-fcb-blue font-semibold">Загрузка...</div>}
     </AuthContext.Provider>
   )
 }
