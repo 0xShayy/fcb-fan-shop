@@ -1,7 +1,9 @@
 import { NavLink } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 import logo from '../../assets/logo.svg'
 import { User, ShoppingCart, Search, ShieldAlert } from 'lucide-react' 
 import { useAuth } from '../../context/AuthContext' 
+import { getAllCategories } from '../../services/categoryService'
 
 function navLinkClass({ isActive }) {
   return `relative transition-colors hover:text-fcb-gold ${
@@ -18,6 +20,20 @@ function iconLinkClass({ isActive }) {
 export default function Header() {
   const { user } = useAuth()
 
+  const [categories, setCategories] = useState([])
+
+  useEffect(() => {
+    const fetchHeaderCategories = async () => {
+      try {
+        const data = await getAllCategories()
+        setCategories(data || [])
+      } catch (error) {
+        console.error('Ошибка при загрузке категорий в шапку:', error)
+      }
+    }
+    fetchHeaderCategories()
+  }, [])
+
   return (
     <header className="sticky top-0 z-50 bg-fcb-dark-blue shadow-lg">
       <div className="max-w-7xl mx-auto px-4">
@@ -29,10 +45,19 @@ export default function Header() {
           </NavLink>
 
           <nav className="flex items-center gap-7 text-sm">
-            <NavLink to="/collections/bestsellers" className={navLinkClass}>Бестселлеры</NavLink>
-            <NavLink to="/collections/game-kits" className={navLinkClass}>Игровая форма</NavLink>
-            <NavLink to="/collections/training-kits" className={navLinkClass}>Тренировочная форма</NavLink>
-            
+            {categories.length === 0 ? (
+              <span className="text-white/50 text-xs">Загрузка...</span>
+            ) : (
+              categories.map((cat) => (
+                <NavLink 
+                  key={cat.id} 
+                  to={`/category/${cat.id}`} 
+                  className={navLinkClass}
+                >
+                  {cat.name}
+                </NavLink>
+              ))
+            )}
           </nav>
 
           <div className="flex items-center gap-4">
