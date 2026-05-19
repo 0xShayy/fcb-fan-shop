@@ -11,6 +11,8 @@ import AdminRoute from './components/routes/AdminRoute'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import AdminDashboard from './pages/AdminDashboard'
+import CategoryPage from './pages/CategoryPage'
+import ProductPage from './pages/ProductPage'
 
 function App() {
   return (
@@ -31,6 +33,8 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout><Home /></Layout>} />
+          <Route path="/category/:id" element={<Layout><CategoryPage /></Layout>} />
+          <Route path="/product/:id" element={<Layout><ProductPage /></Layout>} />
           <Route path="/forgot-password" element={
             <PublicRoute>
               <ForgotPassword />

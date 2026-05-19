@@ -1,0 +1,251 @@
+import { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { getProductById } from '../services/productService'
+import { ShoppingCart, Plus, Minus, Truck, ShieldCheck } from 'lucide-react'
+
+export default function ProductPage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const [product, setProduct] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [activeImage, setActiveImage] = useState(0)
+
+  const [selectedSize, setSelectedSize] = useState(null)
+  const [openSection, setOpenSection] = useState('description')
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      setLoading(true)
+      try {
+        const data = await getProductById(id)
+        setProduct(data)
+        
+        const firstAvailable = data.variants?.find(v => v.stockQuantity > 0)
+        if (firstAvailable) {
+          setSelectedSize(firstAvailable.size)
+        }
+      } catch (error) {
+        console.error('Ошибка при загрузке товара:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchProduct()
+  }, [id])
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-96 text-xs tracking-widest uppercase text-gray-500">
+        Загрузка...
+      </div>
+    )
+  }
+
+  if (!product) {
+    return (
+      <div className="text-center py-20 uppercase tracking-widest text-xs text-gray-500">
+        Товар не найден
+      </div>
+    )
+  }
+
+  const totalStock = product.variants?.reduce((sum, v) => sum + (v.stockQuantity || 0), 0) || 0
+  const isOutOfStock = totalStock === 0
+
+  const toggleSection = (section) => {
+    setOpenSection(openSection === section ? null : section)
+  }
+
+  const handleAddToCart = () => {
+    if (!selectedSize && !isOutOfStock) {
+      alert('Пожалуйста, выберите размер')
+      return
+    }
+    console.log(`Добавлено в корзину: ID ${product.id}, Размер: ${selectedSize}`)
+  }
+
+  return (
+    <div className="max-w-[1200px] mx-auto px-4 md:px-8 py-6 md:py-10 bg-white">
+      <div className="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-12 items-start">
+        
+        <div className="flex gap-4 w-full order-2 md:order-1">
+          {product.images && product.images.length > 1 && (
+            <div className="hidden md:flex flex-col gap-2 w-16 shrink-0">
+              {product.images.map((img, index) => (
+                <button
+                  key={index}
+                  onClick={() => setActiveImage(index)}
+                  className={`aspect-[3/4] border transition-all overflow-hidden rounded-none ${
+                    activeImage === index ? 'border-gray-900 opacity-100' : 'border-transparent opacity-50 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex-1 aspect-[3/4] max-h-[75vh] bg-[#f6f6f6] overflow-hidden flex items-center justify-center relative rounded-none">
+            {product.images && product.images.length > 0 ? (
+              <img 
+                src={product.images[activeImage]} 
+                alt={product.name} 
+                className="w-full h-full object-contain md:object-cover" 
+              />
+            ) : (
+              <div className="text-gray-400 text-xs uppercase tracking-widest">Нет фото</div>
+            )}
+          </div>
+        </div>
+
+        <div className="order-1 md:order-2 space-y-6">
+          <div>
+            {product.tags && product.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                {product.tags.map(tag => (
+                  <span 
+                    key={tag.id} 
+                    className="text-[9px] uppercase font-bold tracking-wider bg-blue-50 text-fcb-blue border border-blue-100 px-2 py-0.5 rounded-none"
+                  >
+                    {tag.name}
+                  </span>
+                ))}
+              </div>
+            )}
+            
+            <h1 className="text-xl md:text-2xl font-bold text-gray-900 uppercase leading-tight">
+              {product.name}
+            </h1>
+          </div>
+
+          {!isOutOfStock && product.variants && product.variants.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex justify-between items-center text-xs font-bold text-gray-500 uppercase tracking-wider">
+                <span>Выберите размер</span>
+                {selectedSize && (
+                  <span className="text-gray-400 font-normal normal-case">
+                    Осталось: {product.variants.find(v => v.size === selectedSize)?.stockQuantity} шт.
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.variants.map((variant) => {
+                  const hasStock = variant.stockQuantity > 0
+                  const isSelected = selectedSize === variant.size
+
+                  return (
+                    <button
+                      key={variant.id || variant.size}
+                      type="button"
+                      disabled={!hasStock}
+                      onClick={() => setSelectedSize(variant.size)}
+                      className={`min-w-[50px] px-3 py-2.5 border text-center text-xs font-bold transition-all rounded-none cursor-pointer select-none
+                        ${!hasStock 
+                          ? 'border-gray-100 text-gray-300 line-through bg-gray-50/50 cursor-not-allowed' 
+                          : isSelected
+                            ? 'border-gray-900 bg-gray-900 text-white shadow-sm'
+                            : 'border-gray-200 text-gray-800 bg-white hover:border-gray-400'
+                        }`}
+                    >
+                      {variant.size}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="border-t border-b border-gray-100 py-4 flex flex-col gap-4">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Итоговая стоимость</span>
+              <span className="text-2xl font-black text-fcb-dark-blue">
+                {product.price} €
+              </span>
+            </div>
+
+            <button
+              disabled={isOutOfStock || (!selectedSize && !isOutOfStock)}
+              onClick={handleAddToCart}
+              className={`w-full py-3.5 flex items-center justify-center gap-3 transition-all duration-300 font-bold uppercase text-xs tracking-wider cursor-pointer shadow-sm rounded-none
+                ${isOutOfStock 
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none' 
+                  : !selectedSize
+                    ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                    : 'bg-[#fed403] hover:bg-[#e5be02] text-black active:scale-[0.99]'
+                }`}
+            >
+              <ShoppingCart size={16} strokeWidth={2.5} />
+              {isOutOfStock 
+                ? 'Нет в наличии' 
+                : !selectedSize 
+                  ? 'Выберите размер' 
+                  : 'Добавить в корзину'
+              }
+            </button>
+          </div>
+
+          <div className="divide-y divide-gray-100">
+            <AccordionItem 
+              title="Описание" 
+              isOpen={openSection === 'description'} 
+              onClick={() => toggleSection('description')}
+            >
+              <p className="text-[13px] text-gray-600 leading-relaxed whitespace-pre-line">
+                {product.description || 'Официальная продукция Barca Store. Отличное качество материалов гарантирует комфорт во время тренировок и повседневного использования.'}
+              </p>
+            </AccordionItem>
+
+            <AccordionItem 
+              title="Состав и уход" 
+              isOpen={openSection === 'composition'} 
+              onClick={() => toggleSection('composition')}
+            >
+              <ul className="text-[13px] text-gray-600 space-y-1.5 list-disc pl-4">
+                <li>100% переработанный полиэстер</li>
+                <li>Машинная стирка при температуре до 30°C</li>
+                <li>Не использовать отбеливатель</li>
+                <li>Гладить с изнаночной стороны на минимальной температуре</li>
+              </ul>
+            </AccordionItem>
+
+            <AccordionItem 
+              title="Доставка и возврат" 
+              isOpen={openSection === 'shipping'} 
+              onClick={() => toggleSection('shipping')}
+            >
+              <div className="space-y-3 text-[13px] text-gray-600 pt-1">
+                <div className="flex items-center gap-3">
+                  <Truck size={16} className="text-fcb-blue shrink-0" />
+                  <span>Быстрая курьерская доставка по всей стране.</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <ShieldCheck size={16} className="text-green-600 shrink-0" />
+                  <span>Возможность бесплатного возврата или обмена в течение 14 дней.</span>
+                </div>
+              </div>
+            </AccordionItem>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function AccordionItem({ title, isOpen, onClick, children }) {
+  return (
+    <div className="py-3">
+      <button
+        onClick={onClick}
+        className="w-full py-1 flex items-center justify-between text-left group cursor-pointer"
+      >
+        <span className="text-[12px] font-bold uppercase tracking-wider text-gray-900 group-hover:text-fcb-blue transition-colors">
+          {title}
+        </span>
+        {isOpen ? <Minus size={14} /> : <Plus size={14} />}
+      </button>
+      <div className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-60 pt-3 pb-1' : 'max-h-0'}`}>
+        {children}
+      </div>
+    </div>
+  )}
