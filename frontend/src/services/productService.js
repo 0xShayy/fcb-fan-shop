@@ -10,9 +10,18 @@ export const getProductById = async (id) => {
   return data.product
 }
 
-export const getProductsByCategory = async (categoryId, page = 1, limit = 12) => {
+export const getProductsByCategory = async (categoryId, page = 1, limit = 12, filters = {}) => {
   const response = await api.get('/products', { 
-    params: { categoryId, page, limit } 
+    params: { 
+      categoryId, 
+      page, 
+      limit,
+      search: filters.search || undefined,
+      minPrice: filters.minPrice || undefined,
+      maxPrice: filters.maxPrice || undefined,
+      sizes: filters.sizes && filters.sizes.length > 0 ? filters.sizes.join(',') : undefined,
+      tags: filters.tags && filters.tags.length > 0 ? filters.tags.join(',') : undefined
+    } 
   })
   
   return {
@@ -20,6 +29,7 @@ export const getProductsByCategory = async (categoryId, page = 1, limit = 12) =>
     totalCount: Number(response.headers['x-total-count'] || response.data.products.length)
   }
 }
+
 export const createProduct = async (productData) => {
   const { data } = await api.post('/products', productData)
   return data.product

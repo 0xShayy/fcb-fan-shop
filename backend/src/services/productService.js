@@ -2,23 +2,60 @@ import prisma from '../lib/prisma.js';
 import { notFound } from '../utilities/httpError.js';
 
 export const getAllProducts = async (query = {}) => {
-    const { categoryId, inStock, tagId, page, limit } = query; 
+    const { 
+        categoryId, 
+        inStock, 
+        page, 
+        limit,
+        search,      
+        minPrice,    
+        maxPrice,   
+        sizes,       
+        tags         
+    } = query; 
+
     const where = {};
     
     if (categoryId) {
         where.categoryId = Number(categoryId);
     }
-    
-    if (tagId) {
-        where.tags = {
-            some: { id: Number(tagId) }
+
+    if (inStock === 'true') {
+        where.variants = { some: { stockQuantity: { gt: 0 } } };
+    }
+
+    if (search) {
+        where.name = {
+            contains: search,
+            mode: 'insensitive'
         };
     }
 
-    if (inStock === 'true') {
+    if (minPrice || maxPrice) {
+        where.price = {};
+        if (minPrice) where.price.gte = Number(minPrice);
+        if (maxPrice) where.price.lte = Number(maxPrice);
+    }
+
+    if (sizes) {
+        const sizeArray = sizes.split(',');
         where.variants = {
-            some: { stockQuantity: { gt: 0 } }
+            some: {
+                size: { in: sizeArray },
+                stockQuantity: { gt: 0 }
+            }
         };
+    }
+
+    if (tags) {
+        const tagIdsArray = tags.split(',').map(Number);
+        where.tags = {
+            some: {
+                id: { in: tagIdsArray }
+            }
+        };
+    } else if (query.tagId) { 
+        where.tags = { some: { id: Number(query.tagId) } };
     }
 
     const take = limit ? Number(limit) : undefined;
