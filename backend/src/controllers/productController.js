@@ -2,8 +2,13 @@ import * as productService from '../services/productService.js';
 import { asyncHandler } from '../utilities/asyncHandler.js';
 
 const getAll = asyncHandler(async (request, response) => {
-    const { categoryId, inStock, tagId } = request.query;
-    const products = await productService.getAllProducts({ categoryId, inStock, tagId });
+    const { categoryId, inStock, tagId, page, limit } = request.query;
+    
+    const products = await productService.getAllProducts({ categoryId, inStock, tagId, page, limit });
+    
+    response.setHeader('X-Total-Count', products.totalItems || products.length);
+    response.setHeader('Access-Control-Expose-Headers', 'X-Total-Count'); 
+
     response.status(200).json({ products });
 });
 

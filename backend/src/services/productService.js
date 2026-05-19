@@ -2,7 +2,7 @@ import prisma from '../lib/prisma.js';
 import { notFound } from '../utilities/httpError.js';
 
 export const getAllProducts = async (query = {}) => {
-    const { categoryId, inStock, tagId } = query; 
+    const { categoryId, inStock, tagId, page, limit } = query; 
     const where = {};
     
     if (categoryId) {
@@ -11,29 +11,35 @@ export const getAllProducts = async (query = {}) => {
     
     if (tagId) {
         where.tags = {
-            some: {
-                id: Number(tagId)
-            }
+            some: { id: Number(tagId) }
         };
     }
 
     if (inStock === 'true') {
         where.variants = {
-            some: {
-                stockQuantity: { gt: 0 }
-            }
+            some: { stockQuantity: { gt: 0 } }
         };
     }
 
-    const products = await prisma.product.findMany({
-        where,
-        include: { 
-            category: true,
-            variants: true, 
-            tags: true      
-        },
-        orderBy: { createdAt: 'desc' },
-    });
+    const take = limit ? Number(limit) : undefined;
+    const skip = (page && limit) ? (Number(page) - 1) * take : undefined;
+
+    const [totalItems, products] = await prisma.$transaction([
+        prisma.product.count({ where }),
+        prisma.product.findMany({
+            where,
+            include: { 
+                category: true,
+                variants: true, 
+                tags: true      
+            },
+            orderBy: { createdAt: 'desc' },
+            take,
+            skip,
+        })
+    ]);
+
+    products.totalItems = totalItems;
     return products;
 };
 

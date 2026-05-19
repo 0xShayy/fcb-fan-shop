@@ -10,11 +10,16 @@ export const getProductById = async (id) => {
   return data.product
 }
 
-export const getProductsByCategory = async (categoryId) => {
-  const { data } = await api.get('/products', { params: { categoryId } })
-  return data.products
+export const getProductsByCategory = async (categoryId, page = 1, limit = 12) => {
+  const response = await api.get('/products', { 
+    params: { categoryId, page, limit } 
+  })
+  
+  return {
+    products: response.data.products,
+    totalCount: Number(response.headers['x-total-count'] || response.data.products.length)
+  }
 }
-
 export const createProduct = async (productData) => {
   const { data } = await api.post('/products', productData)
   return data.product
