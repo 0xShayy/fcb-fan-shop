@@ -13,6 +13,7 @@ import 'react-toastify/dist/ReactToastify.css'
 import AdminDashboard from './pages/AdminDashboard'
 import CategoryPage from './pages/CategoryPage'
 import ProductPage from './pages/ProductPage'
+import CartPage from './pages/CartPage'
 
 function App() {
   return (
@@ -62,6 +63,14 @@ function App() {
               </Layout>
             </AdminRoute>
           } />
+
+          <Route path="/cart" element={
+            <ProtectedRoute>
+              <Layout>
+                <CartPage/>
+              </Layout>
+            </ProtectedRoute>
+          }/>
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
