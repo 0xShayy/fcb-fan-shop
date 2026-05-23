@@ -1,8 +1,11 @@
 import { ShoppingCart } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useCart } from '../../context/CartContext' 
+import { toast } from 'react-toastify' 
 
 export default function ProductCard({ product }) {
   const navigate = useNavigate()
+  const { addItem, loading: cartLoading } = useCart() 
 
   const totalStock = product.variants?.reduce((sum, v) => sum + (v.stockQuantity || 0), 0) || 0
   const isOutOfStock = totalStock === 0
@@ -11,9 +14,35 @@ export default function ProductCard({ product }) {
     navigate(`/product/${product.id}`)
   }
 
-  const handleAddToCart = (e) => {
+  const handleAddToCart = async (e) => {
     e.stopPropagation() 
-    console.log(`Добавлено в корзину: ${product.id}`)
+
+    if (!localStorage.getItem('token')) {
+      toast.error('Для добавления товаров в корзину необходимо войти в аккаунт!')
+      navigate('/login')
+      return
+    }
+
+    const variants = product.variants || []
+    const availableVariants = variants.filter(v => v.stockQuantity > 0)
+
+    if (availableVariants.length === 0) {
+      toast.error('Товара нет в наличии')
+      return
+    }
+
+    if (availableVariants.length === 1) {
+      try {
+        const targetVariant = availableVariants[0]
+        await addItem(product.id, targetVariant.size, 1)
+        toast.success(`Товар добавлен в корзину (Размер: ${targetVariant.size})`)
+      } catch (error) {
+        console.error(error)
+      }
+    } else {
+      toast.info('Пожалуйста, выберите подходящий размер на странице товара')
+      navigate(`/product/${product.id}`)
+    }
   }
 
   return (
@@ -70,14 +99,16 @@ export default function ProductCard({ product }) {
         </p>
 
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
-          <span className="text-base font-bold text-fcb-dark-blue">
+          <span className={`text-base font-bold transition-colors ${
+            isOutOfStock ? 'text-gray-400 font-medium line-through/none' : 'text-fcb-dark-blue'
+          }`}>
             {product.price} €
           </span>
           
           <button 
-            disabled={isOutOfStock}
+            disabled={isOutOfStock || cartLoading}
             onClick={handleAddToCart}
-            className="p-2 bg-fcb-blue text-white hover:bg-fcb-dark-blue disabled:bg-gray-200 disabled:text-gray-400 transition-colors cursor-pointer rounded-none"
+            className="p-2 bg-fcb-blue text-white hover:bg-fcb-dark-blue disabled:bg-gray-200 disabled:text-gray-400 transition-colors cursor-pointer rounded-none flex items-center justify-center"
             title={isOutOfStock ? "Нет в наличии" : "Добавить в корзину"}
           >
             <ShoppingCart size={18} />

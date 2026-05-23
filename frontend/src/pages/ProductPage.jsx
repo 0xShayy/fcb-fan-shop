@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getProductById } from '../services/productService'
+import { useCart } from '../context/CartContext' 
 import { ShoppingCart, Plus, Minus, Truck, ShieldCheck } from 'lucide-react'
+import { toast } from 'react-toastify'
 
 export default function ProductPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { cart, addItem, loading: cartLoading } = useCart() 
+  
   const [product, setProduct] = useState(null)
   const [loading, setLoading] = useState(true)
   const [activeImage, setActiveImage] = useState(0)
@@ -26,6 +30,7 @@ export default function ProductPage() {
         }
       } catch (error) {
         console.error('Ошибка при загрузке товара:', error)
+        toast.error('Не удалось загрузить данные о товаре')
       } finally {
         setLoading(false)
       }
@@ -49,6 +54,12 @@ export default function ProductPage() {
     )
   }
 
+  const currentVariant = product.variants?.find(v => v.size === selectedSize)
+  
+  const quantityInCart = cart?.items?.find(item => item.variantId === currentVariant?.id)?.quantity || 0
+
+  const isLimitReached = currentVariant && quantityInCart >= currentVariant.stockQuantity
+
   const totalStock = product.variants?.reduce((sum, v) => sum + (v.stockQuantity || 0), 0) || 0
   const isOutOfStock = totalStock === 0
 
@@ -56,12 +67,32 @@ export default function ProductPage() {
     setOpenSection(openSection === section ? null : section)
   }
 
-  const handleAddToCart = () => {
-    if (!selectedSize && !isOutOfStock) {
-      alert('Пожалуйста, выберите размер')
+  const handleAddToCart = async () => {
+    if (!localStorage.getItem('token')) {
+      toast.error('Для добавления товаров в корзину необходимо войти в аккаунт!')
+      navigate('/login')
       return
     }
-    console.log(`Добавлено в корзину: ID ${product.id}, Размер: ${selectedSize}`)
+
+    if (!selectedSize && !isOutOfStock) {
+      toast.warning('Пожалуйста, выберите размер одежды')
+      return
+    }
+
+    if (isLimitReached) {
+      toast.error('Вы уже добавили максимально доступное количество товара')
+      return
+    }
+
+    try {
+      await addItem(product.id, selectedSize, 1)
+      toast.success(`Товар добавлен в корзину (Размер: ${selectedSize})`, {
+        position: "bottom-right",
+        autoClose: 3000
+      })
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   return (
@@ -122,9 +153,14 @@ export default function ProductPage() {
             <div className="space-y-3">
               <div className="flex justify-between items-center text-xs font-bold text-gray-500 uppercase tracking-wider">
                 <span>Выберите размер</span>
-                {selectedSize && (
-                  <span className="text-gray-400 font-normal normal-case">
-                    Осталось: {product.variants.find(v => v.size === selectedSize)?.stockQuantity} шт.
+                {selectedSize && currentVariant && (
+                  <span className="text-gray-400 font-normal normal-case flex items-center gap-1.5">
+                    Осталось: <span className="font-bold text-gray-700">{currentVariant.stockQuantity} шт.</span>
+                    {quantityInCart > 0 && (
+                      <span className="text-fcb-blue font-bold bg-blue-50 px-1.5 py-0.5 text-[11px]">
+                        (В корзине: {quantityInCart} шт.)
+                      </span>
+                    )}
                   </span>
                 )}
               </div>
@@ -132,6 +168,7 @@ export default function ProductPage() {
                 {product.variants.map((variant) => {
                   const hasStock = variant.stockQuantity > 0
                   const isSelected = selectedSize === variant.size
+                  const countInCart = cart?.items?.find(item => item.variantId === variant.id)?.quantity || 0
 
                   return (
                     <button
@@ -139,7 +176,7 @@ export default function ProductPage() {
                       type="button"
                       disabled={!hasStock}
                       onClick={() => setSelectedSize(variant.size)}
-                      className={`min-w-[50px] px-3 py-2.5 border text-center text-xs font-bold transition-all rounded-none cursor-pointer select-none
+                      className={`min-w-[50px] px-3 py-2.5 border text-center text-xs font-bold transition-all rounded-none cursor-pointer select-none relative
                         ${!hasStock 
                           ? 'border-gray-100 text-gray-300 line-through bg-gray-50/50 cursor-not-allowed' 
                           : isSelected
@@ -148,6 +185,9 @@ export default function ProductPage() {
                         }`}
                     >
                       {variant.size}
+                      {!isSelected && countInCart > 0 && (
+                        <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-fcb-blue rounded-full"></span>
+                      )}
                     </button>
                   )
                 })}
@@ -164,22 +204,28 @@ export default function ProductPage() {
             </div>
 
             <button
-              disabled={isOutOfStock || (!selectedSize && !isOutOfStock)}
+              disabled={isOutOfStock || (!selectedSize && !isOutOfStock) || cartLoading || isLimitReached}
               onClick={handleAddToCart}
               className={`w-full py-3.5 flex items-center justify-center gap-3 transition-all duration-300 font-bold uppercase text-xs tracking-wider cursor-pointer shadow-sm rounded-none
                 ${isOutOfStock 
                   ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none' 
                   : !selectedSize
                     ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                    : 'bg-[#fed403] hover:bg-[#e5be02] text-black active:scale-[0.99]'
+                    : isLimitReached
+                      ? 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed shadow-none'
+                      : 'bg-[#fed403] hover:bg-[#e5be02] text-black active:scale-[0.99]'
                 }`}
             >
               <ShoppingCart size={16} strokeWidth={2.5} />
               {isOutOfStock 
                 ? 'Нет в наличии' 
-                : !selectedSize 
-                  ? 'Выберите размер' 
-                  : 'Добавить в корзину'
+                : cartLoading
+                  ? 'Добавление...'
+                  : !selectedSize 
+                    ? 'Выберите размер' 
+                    : isLimitReached
+                      ? 'Уже в корзине (Максимум)'
+                      : 'Добавить в корзину'
               }
             </button>
           </div>
@@ -248,4 +294,5 @@ function AccordionItem({ title, isOpen, onClick, children }) {
         {children}
       </div>
     </div>
-  )}
+  )
+}
