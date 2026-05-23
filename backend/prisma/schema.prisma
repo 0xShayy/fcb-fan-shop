@@ -25,6 +25,7 @@ model User {
   role         Role       @default(USER) 
   createdAt    DateTime   @default(now())
   addresses    Address[]
+  cart         Cart?
 }
 
 model VerificationCode {
@@ -66,6 +67,7 @@ model Product {
   category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   
   variants    ProductVariant[] 
+  totalStock   Int       @default(0)
   tags        Tag[]           
 
   createdAt   DateTime         @default(now())
@@ -78,6 +80,7 @@ model ProductVariant {
   product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   size          String   
   stockQuantity Int      @default(0)
+  cartItems     CartItem[]
 
   @@unique([productId, size])
 }
@@ -88,4 +91,26 @@ model Tag {
   name      String    @unique 
   products  Product[] 
   createdAt DateTime  @default(now())
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int        @unique 
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        Int            @id @default(autoincrement())
+  cartId    Int
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId Int            
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int            @default(1) 
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([cartId, variantId]) 
 }
