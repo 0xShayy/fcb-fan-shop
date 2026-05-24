@@ -9,6 +9,7 @@ import tagRouter from './routes/tagRoutes.js'
 import errorsHandler from './middleware/errorsHandler.js';
 import cartRouter from './routes/cartRoutes.js'
 import favouriteRouter from './routes/favouriteRoutes.js'
+import orderRouter from './routes/orderRoutes.js'
 
 const PORT = process.env.PORT || 3000;
 
@@ -24,6 +25,7 @@ app.use('/api/addresses', addressRouter);
 app.use('/api/tags', tagRouter); 
 app.use('/api/cart', cartRouter);
 app.use('/api/favourites/', favouriteRouter)
+app.use('/api/orders', orderRouter);
 
 app.get('/', (request, response) => { 
     response.status(200);

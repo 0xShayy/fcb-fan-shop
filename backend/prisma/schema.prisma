@@ -20,33 +20,36 @@ model User {
   passwordHash String
   name         String
   surname      String
-  favorites Favorite[]
+  favorites    Favorite[]
   dateOfBirth  DateTime
   isVerified   Boolean    @default(false)
-  role         Role       @default(USER) 
+  role         Role       @default(USER)
   createdAt    DateTime   @default(now())
   addresses    Address[]
   cart         Cart?
+  orders       Order[]
 }
 
 model VerificationCode {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   code      String
-  expiresAt DateTime 
+  expiresAt DateTime
   createdAt DateTime @default(now())
 }
+
 model Address {
-  id           Int      @id @default(autoincrement())
-  userId       Int
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  country      String
-  city         String
-  addressLine  String
-  postalCode   String?
-  isDefault    Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country     String
+  city        String
+  addressLine String
+  postalCode  String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orders      Order[]
 }
 
 model Category {
@@ -59,45 +62,45 @@ model Category {
 }
 
 model Product {
-  id          Int              @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   name        String
   description String?
-  price       Decimal          @db.Decimal(10, 2)
+  price       Decimal    @db.Decimal(10, 2)
   images      String[]
   categoryId  Int
-  favorites Favorite[]
-  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  
-  variants    ProductVariant[] 
-  totalStock   Int       @default(0)
-  tags        Tag[]           
+  favorites   Favorite[]
+  category    Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  variants   ProductVariant[]
+  totalStock Int              @default(0)
+  tags       Tag[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ProductVariant {
-  id            Int      @id @default(autoincrement())
+  id            Int         @id @default(autoincrement())
   productId     Int
-  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  size          String   
-  stockQuantity Int      @default(0)
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size          String
+  stockQuantity Int         @default(0)
   cartItems     CartItem[]
+  orderItems    OrderItem[]
 
   @@unique([productId, size])
 }
 
-
 model Tag {
   id        Int       @id @default(autoincrement())
-  name      String    @unique 
-  products  Product[] 
+  name      String    @unique
+  products  Product[]
   createdAt DateTime  @default(now())
 }
 
 model Cart {
   id        Int        @id @default(autoincrement())
-  userId    Int        @unique 
+  userId    Int        @unique
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   items     CartItem[]
   createdAt DateTime   @default(now())
@@ -108,13 +111,13 @@ model CartItem {
   id        Int            @id @default(autoincrement())
   cartId    Int
   cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  variantId Int            
+  variantId Int
   variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  quantity  Int            @default(1) 
+  quantity  Int            @default(1)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
-  @@unique([cartId, variantId]) 
+  @@unique([cartId, variantId])
 }
 
 model Favorite {
@@ -125,5 +128,31 @@ model Favorite {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
-  @@unique([userId, productId]) 
+  @@unique([userId, productId])
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addressId       Int?
+  address         Address?    @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  deliveryAddress String
+  totalPrice      Decimal     @db.Decimal(10, 2)
+  status          String      @default("PENDING")
+  name            String
+  phone           String
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        Int            @id @default(autoincrement())
+  orderId   Int
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId Int
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  price     Decimal        @db.Decimal(10, 2)
 }
