@@ -20,7 +20,8 @@ export const getProductsByCategory = async (categoryId, page = 1, limit = 12, fi
       minPrice: filters.minPrice || undefined,
       maxPrice: filters.maxPrice || undefined,
       sizes: filters.sizes && filters.sizes.length > 0 ? filters.sizes.join(',') : undefined,
-      tags: filters.tags && filters.tags.length > 0 ? filters.tags.join(',') : undefined
+      tags: filters.tags && filters.tags.length > 0 ? filters.tags.join(',') : undefined,
+      sortBy: filters.sortBy || undefined
     } 
   })
   

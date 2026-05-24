@@ -12,7 +12,8 @@ const getAll = asyncHandler(async (request, response) => {
         minPrice, 
         maxPrice, 
         sizes,
-        tags 
+        tags,
+        sortBy
     } = request.query;
     
     const products = await productService.getAllProducts({ 
@@ -25,7 +26,8 @@ const getAll = asyncHandler(async (request, response) => {
         minPrice, 
         maxPrice, 
         sizes,
-        tags 
+        tags,
+        sortBy
     });
     
     response.setHeader('X-Total-Count', products.totalItems || products.length);

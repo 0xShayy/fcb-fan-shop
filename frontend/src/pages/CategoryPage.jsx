@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { getProductsByCategory } from '../services/productService'
 import { getAllTags } from '../services/tagService'
 import { getAllCategories } from '../services/categoryService'
-import { Tag, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Tag, Search, SlidersHorizontal, X, ArrowUpDown } from 'lucide-react'
 import ProductCard from '../components/products/ProductCard' 
 
 const AVAILABLE_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -24,13 +24,15 @@ export default function CategoryPage() {
   const [maxPrice, setMaxPrice] = useState('')
   const [selectedSizes, setSelectedSizes] = useState([])
   const [selectedTags, setSelectedTags] = useState([]) 
+  const [sortBy, setSortBy] = useState('default') 
 
   const [appliedFilters, setAppliedFilters] = useState({
     search: '',
     minPrice: '',
     maxPrice: '',
     sizes: [],
-    tags: []
+    tags: [],
+    sortBy: 'default'
   })
 
   useEffect(() => {
@@ -40,7 +42,8 @@ export default function CategoryPage() {
     setMaxPrice('')
     setSelectedSizes([])
     setSelectedTags([])
-    setAppliedFilters({ search: '', minPrice: '', maxPrice: '', sizes: [], tags: [] })
+    setSortBy('default')
+    setAppliedFilters({ search: '', minPrice: '', maxPrice: '', sizes: [], tags: [], sortBy: 'default' })
   }, [id])
 
   useEffect(() => {
@@ -91,8 +94,18 @@ export default function CategoryPage() {
       minPrice,
       maxPrice,
       sizes: selectedSizes,
-      tags: selectedTags
+      tags: selectedTags,
+      sortBy 
     })
+  }
+
+  const handleSortChange = (newSortValue) => {
+    setSortBy(newSortValue)
+    setCurrentPage(1)
+    setAppliedFilters(prev => ({
+      ...prev,
+      sortBy: newSortValue
+    }))
   }
 
   const handleResetFilters = () => {
@@ -101,8 +114,9 @@ export default function CategoryPage() {
     setMaxPrice('')
     setSelectedSizes([])
     setSelectedTags([])
+    setSortBy('default')
     setCurrentPage(1)
-    setAppliedFilters({ search: '', minPrice: '', maxPrice: '', sizes: [], tags: [] })
+    setAppliedFilters({ search: '', minPrice: '', maxPrice: '', sizes: [], tags: [], sortBy: 'default' })
   }
 
   const handleSizeToggle = (size) => {
@@ -119,14 +133,33 @@ export default function CategoryPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      <div className="border-b border-gray-200 pb-5 mb-8">
-        <h1 className="text-2xl font-black text-gray-900 flex items-center gap-3 uppercase tracking-tight">
-          <Tag className="text-fcb-blue" size={26} />
-          {categoryName}
-        </h1>
-        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mt-1.5">
-          Найдено позиций: {totalItems}
-        </p>
+      
+      <div className="border-b border-gray-200 pb-5 mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-gray-900 flex items-center gap-3 uppercase tracking-tight">
+            <Tag className="text-fcb-blue" size={26} />
+            {categoryName}
+          </h1>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mt-1.5">
+            Найдено позиций: {totalItems}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <label htmlFor="sortBy" className="text-[11px] font-black uppercase tracking-wider text-gray-400 flex items-center gap-1 shrink-0">
+            <ArrowUpDown size={12} /> Сортировка:
+          </label>
+          <select
+            id="sortBy"
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value)}
+            className="bg-white border border-gray-200 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-800 focus:outline-none focus:border-gray-950 rounded-none cursor-pointer"
+          >
+            <option value="default">По умолчанию</option>
+            <option value="price_asc">Цена: по возрастанию</option>
+            <option value="price_desc">Цена: по убыванию</option>
+          </select>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
@@ -136,7 +169,7 @@ export default function CategoryPage() {
             <span className="text-xs font-black uppercase tracking-widest text-gray-900 flex items-center gap-2">
               <SlidersHorizontal size={14} /> Фильтры
             </span>
-            {(appliedFilters.search || appliedFilters.minPrice || appliedFilters.maxPrice || appliedFilters.sizes.length > 0 || appliedFilters.tags.length > 0) && (
+            {(appliedFilters.search || appliedFilters.minPrice || appliedFilters.maxPrice || appliedFilters.sizes.length > 0 || appliedFilters.tags.length > 0 || appliedFilters.sortBy !== 'default') && (
               <button 
                 onClick={handleResetFilters}
                 className="text-[10px] font-bold text-red-600 uppercase tracking-wider hover:underline cursor-pointer flex items-center gap-0.5"
@@ -235,7 +268,7 @@ export default function CategoryPage() {
               type="submit"
               className="w-full bg-gray-950 hover:bg-gray-800 text-white py-2.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-none cursor-pointer mt-2 shadow-sm"
             >
-              Применить
+              Применить фильтры
             </button>
           </form>
         </aside>

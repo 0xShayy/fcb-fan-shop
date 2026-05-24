@@ -2,20 +2,33 @@ import prisma from '../lib/prisma.js';
 import { notFound } from '../utilities/httpError.js';
 
 export const getAllProducts = async (query = {}) => {
-    const { 
-        categoryId, 
-        inStock, 
-        page, 
+    const {
+        categoryId,
+        inStock,
+        page,
         limit,
-        search,      
-        minPrice,    
-        maxPrice,   
-        sizes,       
-        tags         
-    } = query; 
+        search,
+        minPrice,
+        maxPrice,
+        sizes,
+        tags,
+        sortBy
+    } = query;
 
     const where = {};
-    
+
+    let orderBy = [];
+
+    orderBy.push({ totalStock: 'desc' });
+
+    if (sortBy === 'price_asc') {
+        orderBy.push({ price: 'asc' });
+    } else if (sortBy === 'price_desc') {
+        orderBy.push({ price: 'desc' });
+    } else {
+        orderBy.push({ id: 'desc' }); 
+    }
+
     if (categoryId) {
         where.categoryId = Number(categoryId);
     }
@@ -54,7 +67,7 @@ export const getAllProducts = async (query = {}) => {
                 id: { in: tagIdsArray }
             }
         };
-    } else if (query.tagId) { 
+    } else if (query.tagId) {
         where.tags = { some: { id: Number(query.tagId) } };
     }
 
@@ -65,12 +78,12 @@ export const getAllProducts = async (query = {}) => {
         prisma.product.count({ where }),
         prisma.product.findMany({
             where,
-            include: { 
+            include: {
                 category: true,
-                variants: true, 
-                tags: true      
+                variants: true,
+                tags: true
             },
-            orderBy: { createdAt: 'desc' },
+            orderBy: orderBy,
             take,
             skip,
         })
@@ -83,10 +96,10 @@ export const getAllProducts = async (query = {}) => {
 export const getProductById = async (id) => {
     const product = await prisma.product.findUnique({
         where: { id },
-        include: { 
+        include: {
             category: true,
             variants: true,
-            tags: true 
+            tags: true
         },
     });
     if (!product) {
@@ -97,7 +110,8 @@ export const getProductById = async (id) => {
 
 export const createProduct = async (data) => {
     const { name, description, price, images, categoryId, variants, tagIds } = data;
-    
+    const computedTotalStock = (variants || []).reduce((sum, v) => sum + (Number(v.stockQuantity) || 0), 0);
+
     const product = await prisma.product.create({
         data: {
             name,
@@ -105,6 +119,7 @@ export const createProduct = async (data) => {
             price,
             images: images || [],
             categoryId,
+            totalStock: computedTotalStock,
 
             variants: {
                 create: variants || []
@@ -129,6 +144,7 @@ export const updateProduct = async (id, data) => {
     }
 
     const { name, description, price, images, categoryId, variants, tagIds } = data;
+    const computedTotalStock = (variants || []).reduce((sum, v) => sum + (Number(v.stockQuantity) || 0), 0);
 
     const product = await prisma.product.update({
         where: { id },
@@ -138,12 +154,13 @@ export const updateProduct = async (id, data) => {
             price,
             images: images || [],
             categoryId,
+            totalStock: computedTotalStock,
             variants: {
-                deleteMany: {}, 
+                deleteMany: {},
                 create: variants || []
             },
             tags: {
-                set: [], 
+                set: [],
                 connect: tagIds ? tagIds.map(tId => ({ id: Number(tId) })) : []
             }
         },

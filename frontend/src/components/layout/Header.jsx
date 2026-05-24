@@ -61,10 +61,6 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <button className="text-white/90 hover:text-fcb-gold transition-colors">
-              <Search size={22} />
-            </button>
-            
             {user?.role === 'ADMIN' && (
               <NavLink to="/admin" className={iconLinkClass} title="Панель администратора" end>
                 <ShieldAlert size={22}/>
