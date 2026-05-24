@@ -20,6 +20,7 @@ model User {
   passwordHash String
   name         String
   surname      String
+  favorites Favorite[]
   dateOfBirth  DateTime
   isVerified   Boolean    @default(false)
   role         Role       @default(USER) 
@@ -64,6 +65,7 @@ model Product {
   price       Decimal          @db.Decimal(10, 2)
   images      String[]
   categoryId  Int
+  favorites Favorite[]
   category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   
   variants    ProductVariant[] 
@@ -113,4 +115,15 @@ model CartItem {
   updatedAt DateTime       @updatedAt
 
   @@unique([cartId, variantId]) 
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId]) 
 }

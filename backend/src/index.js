@@ -7,6 +7,8 @@ import productRouter from './routes/productRoutes.js'
 import addressRouter from './routes/addressRoutes.js'
 import tagRouter from './routes/tagRoutes.js'
 import errorsHandler from './middleware/errorsHandler.js';
+import cartRouter from './routes/cartRoutes.js'
+import favouriteRouter from './routes/favouriteRoutes.js'
 
 const PORT = process.env.PORT || 3000;
 
@@ -20,6 +22,8 @@ app.use('/api/categories', categoryRouter);
 app.use('/api/products', productRouter);
 app.use('/api/addresses', addressRouter);
 app.use('/api/tags', tagRouter); 
+app.use('/api/cart', cartRouter);
+app.use('/api/favourites/', favouriteRouter)
 
 app.get('/', (request, response) => { 
     response.status(200);
