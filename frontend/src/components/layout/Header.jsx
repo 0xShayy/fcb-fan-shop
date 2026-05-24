@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import logo from '../../assets/logo.svg'
-import { User, ShoppingCart, Search, ShieldAlert } from 'lucide-react' 
+import { User, ShoppingCart, Search, ShieldAlert, Heart} from 'lucide-react' 
 import { useAuth } from '../../context/AuthContext' 
 import { getAllCategories } from '../../services/categoryService'
 
@@ -66,7 +66,9 @@ export default function Header() {
                 <ShieldAlert size={22}/>
               </NavLink>
             )}
-
+            <NavLink to="/favourites" className={iconLinkClass} end>
+              <Heart size={22} />
+            </NavLink>
             <NavLink to="/profile" className={iconLinkClass} end>
               <User size={22} />
             </NavLink>

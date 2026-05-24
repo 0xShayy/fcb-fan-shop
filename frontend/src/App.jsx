@@ -14,6 +14,7 @@ import AdminDashboard from './pages/AdminDashboard'
 import CategoryPage from './pages/CategoryPage'
 import ProductPage from './pages/ProductPage'
 import CartPage from './pages/CartPage'
+import FavoritesPage from './pages/FavouritesPage'
 
 function App() {
   return (
@@ -73,6 +74,7 @@ function App() {
           }/>
 
           <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/favourites" element = {<ProtectedRoute><Layout><FavoritesPage/></Layout> </ProtectedRoute>} />
         </Routes>
       </BrowserRouter>
     </>

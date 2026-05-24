@@ -1,17 +1,26 @@
-import { ShoppingCart } from 'lucide-react'
+import { ShoppingCart, Heart } from 'lucide-react' 
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '../../context/CartContext' 
+import { useFavorites } from '../../context/FavouriteContext' 
 import { toast } from 'react-toastify' 
 
 export default function ProductCard({ product }) {
   const navigate = useNavigate()
   const { addItem, loading: cartLoading } = useCart() 
+  const { isFavorite, toggleFavorite } = useFavorites() 
 
   const totalStock = product.variants?.reduce((sum, v) => sum + (v.stockQuantity || 0), 0) || 0
   const isOutOfStock = totalStock === 0
 
+  const hasLike = isFavorite(product.id)
+
   const handleCardClick = () => {
     navigate(`/product/${product.id}`)
+  }
+
+  const handleFavoriteClick = (e) => {
+    e.stopPropagation() 
+    toggleFavorite(product.id)
   }
 
   const handleAddToCart = async (e) => {
@@ -37,7 +46,8 @@ export default function ProductCard({ product }) {
         await addItem(product.id, targetVariant.size, 1)
         toast.success(`Товар добавлен в корзину (Размер: ${targetVariant.size})`)
       } catch (error) {
-        console.error(error)
+        const serverMessage = error.response?.data?.message || 'Не удалось добавить товар'
+        toast.error(serverMessage)
       }
     } else {
       toast.info('Пожалуйста, выберите подходящий размер на странице товара')
@@ -48,9 +58,21 @@ export default function ProductCard({ product }) {
   return (
     <div 
       onClick={handleCardClick}
-      className="bg-white border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 flex flex-col group cursor-pointer rounded-none"
+      className="bg-white border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 flex flex-col group cursor-pointer rounded-none relative"
     >
       <div className="aspect-square bg-gray-50 relative overflow-hidden flex items-center justify-center rounded-none">
+        
+        <button
+          onClick={handleFavoriteClick}
+          className="absolute top-2 left-2 z-20 p-2 bg-white/80 backdrop-blur-sm border border-gray-200 text-gray-400 hover:text-red-500 transition-colors rounded-none cursor-pointer flex items-center justify-center shadow-sm"
+          title={hasLike ? "Убрать из избранного" : "Добавить в избранное"}
+        >
+          <Heart 
+            size={16} 
+            className={hasLike ? "fill-red-500 text-red-500" : "transition-colors"} 
+          />
+        </button>
+
         {product.images && product.images.length > 0 ? (
           <img 
             src={product.images[0]} 
