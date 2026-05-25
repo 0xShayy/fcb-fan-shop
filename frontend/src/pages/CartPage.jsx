@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react'
 import { toast } from 'react-toastify'
 import ConfirmModal from '../components/ui/ConfirmModal' 
 
 export default function CartPage() {
+    const navigate = useNavigate()
     const { cart, updateQuantity, removeItem, totalCartPrice, totalItemsCount } = useCart()
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
@@ -164,7 +165,7 @@ export default function CartPage() {
                     </div>
 
                     <button
-                        onClick={() => alert('Переход к оформлению заказа (в разработке)')}
+                        onClick={() => navigate('/checkout')}
                         className="w-full bg-gray-950 hover:bg-gray-800 text-white py-3.5 text-xs font-bold uppercase tracking-widest transition-colors rounded-none cursor-pointer text-center shadow-sm"
                     >
                         Оформить заказ
