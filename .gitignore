@@ -1,2 +1,8 @@
 node_modules/
 .env
+secret.md
+abc/
+seed.js
+todo.md
+*.zip
+.gitignore

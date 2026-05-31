@@ -16,6 +16,7 @@ import ProductPage from './pages/ProductPage'
 import CartPage from './pages/CartPage'
 import FavoritesPage from './pages/FavouritesPage'
 import CheckoutPage from './pages/CheckoutPage';
+import NotFound from './pages/NotFound'
 
 function App() {
   return (
@@ -74,9 +75,11 @@ function App() {
             </ProtectedRoute>
           }/>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          
           <Route path="/favourites" element = {<ProtectedRoute><Layout><FavoritesPage/></Layout> </ProtectedRoute>} />
-          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </>
