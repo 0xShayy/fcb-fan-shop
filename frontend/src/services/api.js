@@ -2,7 +2,7 @@ import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 
 const api = axios.create({
-  baseURL: 'https://api.render.com/deploy/srv-d8e93b7avr4c738h0ud0?key=XhFTDmbFi60',
+  baseURL: 'https://fcb-backup.onrender.com/api',
 })
 
 api.interceptors.request.use((config) => {
