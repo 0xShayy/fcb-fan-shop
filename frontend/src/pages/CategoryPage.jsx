@@ -3,8 +3,10 @@ import { useParams } from 'react-router-dom'
 import { getProductsByCategory } from '../services/productService'
 import { getAllTags } from '../services/tagService'
 import { getAllCategories } from '../services/categoryService'
-import { Tag, Search, SlidersHorizontal, X, ArrowUpDown } from 'lucide-react'
-import ProductCard from '../components/products/ProductCard' 
+import { Tag, Search, SlidersHorizontal, X, ArrowUpDown, Sliders } from 'lucide-react'
+import ProductCard from '../components/products/ProductCard'
+import { Loader2 } from 'lucide-react'
+import Spinner from '../components/ui/Spinner'
 
 const AVAILABLE_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 
@@ -12,19 +14,21 @@ export default function CategoryPage() {
   const { id } = useParams()
   const [products, setProducts] = useState([])
   const [categoryName, setCategoryName] = useState('')
-  const [dbTags, setDbTags] = useState([]) 
+  const [dbTags, setDbTags] = useState([])
   const [loading, setLoading] = useState(true)
 
   const [currentPage, setCurrentPage] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
-  const ITEMS_PER_PAGE = 8 
+  const ITEMS_PER_PAGE = 8
+
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
 
   const [search, setSearch] = useState('')
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [selectedSizes, setSelectedSizes] = useState([])
-  const [selectedTags, setSelectedTags] = useState([]) 
-  const [sortBy, setSortBy] = useState('default') 
+  const [selectedTags, setSelectedTags] = useState([])
+  const [sortBy, setSortBy] = useState('default')
 
   const [appliedFilters, setAppliedFilters] = useState({
     search: '',
@@ -44,6 +48,7 @@ export default function CategoryPage() {
     setSelectedTags([])
     setSortBy('default')
     setAppliedFilters({ search: '', minPrice: '', maxPrice: '', sizes: [], tags: [], sortBy: 'default' })
+    setIsMobileFiltersOpen(false)
   }, [id])
 
   useEffect(() => {
@@ -95,8 +100,9 @@ export default function CategoryPage() {
       maxPrice,
       sizes: selectedSizes,
       tags: selectedTags,
-      sortBy 
+      sortBy
     })
+    setIsMobileFiltersOpen(false)
   }
 
   const handleSortChange = (newSortValue) => {
@@ -117,10 +123,11 @@ export default function CategoryPage() {
     setSortBy('default')
     setCurrentPage(1)
     setAppliedFilters({ search: '', minPrice: '', maxPrice: '', sizes: [], tags: [], sortBy: 'default' })
+    setIsMobileFiltersOpen(false)
   }
 
   const handleSizeToggle = (size) => {
-    setSelectedSizes(prev => 
+    setSelectedSizes(prev =>
       prev.includes(size) ? prev.filter(s => s !== size) : [...prev, size]
     )
   }
@@ -133,7 +140,7 @@ export default function CategoryPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
-      
+
       <div className="border-b border-gray-200 pb-5 mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-gray-900 flex items-center gap-3 uppercase tracking-tight">
@@ -145,38 +152,69 @@ export default function CategoryPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <label htmlFor="sortBy" className="text-[11px] font-black uppercase tracking-wider text-gray-400 flex items-center gap-1 shrink-0">
-            <ArrowUpDown size={12} /> Сортировка:
-          </label>
-          <select
-            id="sortBy"
-            value={sortBy}
-            onChange={(e) => handleSortChange(e.target.value)}
-            className="bg-white border border-gray-200 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-800 focus:outline-none focus:border-gray-950 rounded-none cursor-pointer"
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+
+          <button
+            onClick={() => setIsMobileFiltersOpen(true)}
+            className="flex lg:hidden items-center justify-center gap-2 border border-gray-200 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-800 bg-white active:bg-gray-50 rounded-none cursor-pointer w-full sm:w-auto"
           >
-            <option value="default">По умолчанию</option>
-            <option value="price_asc">Цена: по возрастанию</option>
-            <option value="price_desc">Цена: по убыванию</option>
-          </select>
+            <Sliders size={14} /> Фильтры
+          </button>
+
+          <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto border border-gray-200 sm:border-transparent px-3 sm:px-0 py-1.5 sm:py-0 bg-white sm:bg-transparent">
+            <label htmlFor="sortBy" className="text-[11px] font-black uppercase tracking-wider text-gray-400 flex items-center gap-1 shrink-0">
+              <ArrowUpDown size={12} /> Сортировка:
+            </label>
+            <select
+              id="sortBy"
+              value={sortBy}
+              onChange={(e) => handleSortChange(e.target.value)}
+              className="bg-white border-none sm:border sm:border-gray-200 px-0 sm:px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-gray-800 focus:outline-none focus:border-gray-950 rounded-none cursor-pointer text-right sm:text-left"
+            >
+              <option value="default">По умолчанию</option>
+              <option value="price_asc">Цена: по возрастанию</option>
+              <option value="price_desc">Цена: по убыванию</option>
+            </select>
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-8 items-start">
-        
-        <aside className="border border-gray-200 p-5 space-y-6 bg-white">
+
+        {isMobileFiltersOpen && (
+          <div
+            className="fixed inset-0 bg-black/50 z-50 lg:hidden animate-fadeIn"
+            onClick={() => setIsMobileFiltersOpen(false)}
+          />
+        )}
+
+        <aside className={`
+          border border-gray-200 p-5 space-y-6 bg-white transition-all duration-300
+          fixed inset-y-0 left-0 w-[300px] z-50 overflow-y-auto transform lg:transform-none lg:relative lg:inset-auto lg:w-auto lg:z-0
+          ${isMobileFiltersOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'}
+        `}>
+
           <div className="flex items-center justify-between border-b border-gray-100 pb-3">
             <span className="text-xs font-black uppercase tracking-widest text-gray-900 flex items-center gap-2">
               <SlidersHorizontal size={14} /> Фильтры
             </span>
-            {(appliedFilters.search || appliedFilters.minPrice || appliedFilters.maxPrice || appliedFilters.sizes.length > 0 || appliedFilters.tags.length > 0 || appliedFilters.sortBy !== 'default') && (
-              <button 
-                onClick={handleResetFilters}
-                className="text-[10px] font-bold text-red-600 uppercase tracking-wider hover:underline cursor-pointer flex items-center gap-0.5"
+
+            <div className="flex items-center gap-3">
+              {(appliedFilters.search || appliedFilters.minPrice || appliedFilters.maxPrice || appliedFilters.sizes.length > 0 || appliedFilters.tags.length > 0 || appliedFilters.sortBy !== 'default') && (
+                <button
+                  onClick={handleResetFilters}
+                  className="text-[10px] font-bold text-red-600 uppercase tracking-wider hover:underline cursor-pointer flex items-center gap-0.5"
+                >
+                  <X size={10} /> Сбросить
+                </button>
+              )}
+              <button
+                onClick={() => setIsMobileFiltersOpen(false)}
+                className="lg:hidden text-gray-400 hover:text-gray-900 cursor-pointer"
               >
-                <X size={10} /> Сбросить
+                <X size={18} />
               </button>
-            )}
+            </div>
           </div>
 
           <form onSubmit={handleApplyFilters} className="space-y-5">
@@ -226,8 +264,8 @@ export default function CategoryPage() {
                       type="button"
                       onClick={() => handleSizeToggle(size)}
                       className={`py-2 text-center text-[11px] font-bold border rounded-none transition-all cursor-pointer select-none
-                        ${isChecked 
-                          ? 'bg-gray-900 border-gray-900 text-white' 
+                        ${isChecked
+                          ? 'bg-gray-900 border-gray-900 text-white'
                           : 'bg-white border-gray-200 text-gray-700 hover:border-gray-400'
                         }`}
                     >
@@ -250,8 +288,8 @@ export default function CategoryPage() {
                         type="button"
                         onClick={() => handleTagToggle(tag.id)}
                         className={`w-full py-2 px-3 text-left text-xs font-bold border rounded-none transition-all cursor-pointer select-none flex justify-between items-center
-                          ${isChecked 
-                            ? 'bg-gray-900 border-gray-900 text-white' 
+                          ${isChecked
+                            ? 'bg-gray-900 border-gray-900 text-white'
                             : 'bg-white border-gray-200 text-gray-700 hover:border-gray-900'
                           }`}
                       >
@@ -275,9 +313,7 @@ export default function CategoryPage() {
 
         <main>
           {loading ? (
-            <div className="flex justify-center items-center h-64 text-xs font-bold uppercase tracking-widest text-gray-400">
-              Обновление каталога...
-            </div>
+            <Spinner/>
           ) : products.length === 0 ? (
             <div className="text-center py-20 bg-gray-50 border border-gray-100 text-xs font-bold uppercase tracking-widest text-gray-400">
               Нет товаров, соответствующих фильтрам
@@ -309,8 +345,8 @@ export default function CategoryPage() {
                         key={pageNum}
                         onClick={() => handlePageChange(pageNum)}
                         className={`w-9 h-9 border text-[11px] font-bold transition-all rounded-none cursor-pointer
-                          ${isActive 
-                            ? 'bg-gray-900 border-gray-900 text-white' 
+                          ${isActive
+                            ? 'bg-gray-900 border-gray-900 text-white'
                             : 'bg-white border-gray-200 text-gray-700 hover:border-gray-400'
                           }`}
                       >

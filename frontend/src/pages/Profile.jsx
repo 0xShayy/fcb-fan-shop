@@ -34,9 +34,9 @@ export default function Profile() {
         </Button>
       </div>
 
-      <div className="flex gap-8">
+      <div className="flex flex-col md:flex-row gap-8">
 
-        <aside className="w-64 shrink-0">
+        <aside className="w-full md:w-64 shrink-0">
           <nav className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             {tabs.map((tab) => {
               const Icon = tab.icon
@@ -67,14 +67,14 @@ export default function Profile() {
           {activeTab === 'addresses' && <UserAddresses />}
         </div>
       </div>
-      <ConfirmModal 
+      <ConfirmModal
         isOpen={isLogoutModalOpen}
         onClose={() => setIsLogoutModalOpen(false)}
         onConfirm={handleLogoutConfirm}
         title="Выход из аккаунта"
         message="Вы уверены, что хотите выйти из личного кабинета?"
         confirmText="Выйти"
-        variant="warning" 
+        variant="warning"
       />
     </div>
   )

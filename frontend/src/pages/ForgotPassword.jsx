@@ -6,6 +6,7 @@ import FormField from '../components/auth/FormField'
 import PasswordInput from '../components/auth/PasswordInput'
 import Button from '../components/ui/Button'
 import PasswordStrengthScale from '../components/auth/PasswordStrengthScale'
+import InlineSpinner from '../components/ui/InlineSpinner'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
@@ -146,7 +147,7 @@ export default function ForgotPassword() {
             />
 
             <Button variant='main' className='w-full font-medium' size='large' type='submit' disabled={isLoading}>
-              {isLoading ? 'Отправка...' : 'Получить код'}
+              {isLoading ? <InlineSpinner/> : 'Получить код'}
             </Button>
           </form>
         </div>

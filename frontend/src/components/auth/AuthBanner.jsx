@@ -2,7 +2,7 @@ import logo from '../../assets/logo.svg'
 
 export default function AuthBanner() {
   return (
-    <div className="flex w-1/2 bg-gradient-to-br from-fcb-blue via-fcb-blue to-fcb-red items-center justify-center relative overflow-hidden">
+    <div className="flex w-full bg-gradient-to-br from-fcb-blue via-fcb-blue to-fcb-red items-center justify-center relative overflow-hidden">
       <div className="text-center text-white relative z-10">
         <div className="mb-6">
           <img src={logo} alt="FCB" className="w-28 h-28 mx-auto" />

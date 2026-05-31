@@ -32,10 +32,12 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      <AuthBanner />
+    <div className="min-h-screen flex flex-col md:flex-row">
+      <div className="hidden md:flex md:w-1/2 shrink-0">
+        <AuthBanner />
+      </div>
 
-      <div className="w-1/2 flex items-center justify-center bg-gray-50 px-4">
+      <div className="w-full md:w-1/2 flex items-center justify-center bg-gray-50 px-4 py-8 md:py-0">
         <div className="w-full max-w-md">
 
           <Link to="/" className="inline-block text-sm text-gray-400 hover:text-fcb-blue mb-6 transition-colors">

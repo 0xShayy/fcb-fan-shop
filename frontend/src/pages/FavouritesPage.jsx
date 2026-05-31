@@ -2,15 +2,14 @@ import { Link } from 'react-router-dom'
 import { useFavorites } from '../context/FavouriteContext'
 import { Heart, ArrowRight } from 'lucide-react'
 import ProductCard from '../components/products/ProductCard' 
+import Spinner from '../components/ui/Spinner'
 
 export default function FavoritesPage() {
     const { favorites, totalFavoritesCount, loading } = useFavorites()
 
     if (loading && favorites.length === 0) {
         return (
-            <div className="max-w-7xl mx-auto px-4 py-20 text-center text-xs font-bold uppercase tracking-widest text-gray-400">
-                Загрузка избранного...
-            </div>
+            <Spinner/>
         )
     }
 
