@@ -44,7 +44,12 @@ export default function ProductPage() {
 
   if (loading) {
     return (
-      <Spinner/>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-gray-50">
+        <Loader2 className="animate-spin text-fcb-blue" size={40} />
+        <span className="text-xs font-bold tracking-widest uppercase text-gray-400 animate-pulse">
+          Загрузка данных...
+        </span>
+      </div>
     )
   }
 
@@ -270,8 +275,8 @@ export default function ProductPage() {
                 }`}
             >
               <ShoppingCart size={16} strokeWidth={2.5} />
-              {isOutOfStock ? 'Нет в наличии' : cartLoading ? <InlineSpinner/> : !selectedSize
-                    ? 'Выберите размер' : isLimitReached ? 'Уже в корзине (Максимум)' : 'Добавить в корзину'}
+              {isOutOfStock ? 'Нет в наличии' : cartLoading ? <InlineSpinner /> : !selectedSize
+                ? 'Выберите размер' : isLimitReached ? 'Уже в корзине (Максимум)' : 'Добавить в корзину'}
             </button>
           </div>
 
